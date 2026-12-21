@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "projection": "iso",
+  "elevation": 31,
   "rotation": 0,
   "mirrorX": false,
   "view": {
@@ -10,9 +12,12 @@
   "outline": {
     "depthThreshold": 0.002,
     "normalThreshold": 0.32,
-    "silhouetteWidth": 2,
-    "edgeWidth": 1,
+    "silhouetteWidth": 2.2,
+    "edgeWidth": 0.75,
     "haloGap": 1.5,
+    "simplify": 0,
+    "innerWidth": 0.85,
+    "minPartSize": 1.5,
     "lineColor": "#383e43",
     "background": "#ffffff"
   },

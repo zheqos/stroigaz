@@ -71,24 +71,6 @@ if (menuToggle && mobileMenu) {
   document.documentElement.classList.add('menu-ready');
 }
 
-document.querySelectorAll('.project-media').forEach((media) => {
-  const photo = media.querySelector('.project-photo');
-  if (!photo) return;
-
-  async function reveal() {
-    if (!photo.naturalWidth) return;
-    try {
-      await photo.decode();
-    } catch {
-      // A successfully loaded image can still be displayed if decoding rejects.
-    }
-    if (photo.naturalWidth) media.classList.add('is-loaded');
-  }
-
-  photo.addEventListener('load', reveal, { once: true });
-  if (photo.complete) reveal();
-});
-
 // Both audiences are rendered statically; only replace the audience control elements.
 document.querySelectorAll('[data-project-audiences]').forEach((browser) => {
   const control = browser.querySelector('.project-audience-switch');
@@ -216,4 +198,155 @@ document.querySelectorAll('.diagram-variant:not([data-linked-reveal])').forEach(
     paint();
   });
   diagram.addEventListener('blur', clear);
+});
+
+// Case-study thumbnail strips: never slice an overflowing thumbnail; show an outline +N button to the right.
+document.querySelectorAll('ids-gallery.case-study-gallery').forEach((gallery) => {
+  const figures = [...gallery.querySelectorAll('figure')];
+  if (figures.length < 2) return;
+  const desktop = window.matchMedia('(min-width: 1100px)');
+
+  const moreButton = document.createElement('button');
+  moreButton.type = 'button';
+  moreButton.className = 'case-study-gallery-more';
+  moreButton.hidden = true;
+  let firstHiddenIndex = 0;
+  moreButton.addEventListener('click', () => {
+    gallery.lightbox?.loadAndOpen(firstHiddenIndex);
+  });
+  gallery.appendChild(moreButton);
+
+  function layout() {
+    figures.forEach((fig) => fig.classList.remove('is-overflow-hidden'));
+    moreButton.hidden = true;
+    if (!desktop.matches) return;
+    const available = gallery.clientWidth;
+    if (!available) return;
+    const gap = parseFloat(getComputedStyle(gallery).columnGap) || 0;
+    const height = gallery.clientHeight;
+    const widths = figures.map((fig) => {
+      const img = fig.querySelector('img');
+      const natW = img?.naturalWidth || Number(img?.getAttribute('width')) || 0;
+      const natH = img?.naturalHeight || Number(img?.getAttribute('height')) || 0;
+      return natW && natH && height ? (height * natW) / natH : fig.getBoundingClientRect().width;
+    });
+
+    const totalWidth = widths.reduce((sum, w, i) => sum + w + (i > 0 ? gap : 0), 0);
+    if (totalWidth <= available + 1) return;
+
+    // Reserve space for the square outline +N button on the right.
+    const reserve = height + gap;
+    let used = 0;
+    let lastVisible = -1;
+    for (let i = 0; i < widths.length; i += 1) {
+      const next = used + (i > 0 ? gap : 0) + widths[i];
+      if (next + reserve <= available + 1 || i === 0) {
+        used = next;
+        lastVisible = i;
+      } else {
+        break;
+      }
+    }
+
+    const hiddenCount = figures.length - 1 - lastVisible;
+    if (hiddenCount > 0) {
+      for (let i = lastVisible + 1; i < figures.length; i += 1) {
+        figures[i].classList.add('is-overflow-hidden');
+      }
+      firstHiddenIndex = lastVisible + 1;
+      moreButton.textContent = `+${hiddenCount}`;
+      moreButton.setAttribute('aria-label', `Ещё ${hiddenCount} фото`);
+      moreButton.hidden = false;
+    }
+  }
+
+  new ResizeObserver(layout).observe(gallery);
+  desktop.addEventListener('change', layout);
+  figures.forEach((fig) => {
+    const img = fig.querySelector('img');
+    if (img && !img.complete) img.addEventListener('load', layout, { once: true });
+  });
+  layout();
+});
+
+// Show a thumbnail filmstrip at the bottom of PhotoSwipe galleries with multiple images.
+document.querySelectorAll('ids-gallery').forEach((gallery) => {
+  const lightbox = gallery.lightbox;
+  const links = [...gallery.querySelectorAll('a')];
+  if (!lightbox || links.length < 2) return;
+
+  const hasCaptions = Boolean(gallery.querySelector('figcaption'));
+  lightbox.options.paddingFn = (viewportSize) => ({
+    top: 24,
+    bottom: hasCaptions ? 124 : 96,
+    left: viewportSize.x < 768 ? 12 : 100,
+    right: viewportSize.x < 768 ? 12 : 100,
+  });
+
+  lightbox.on('uiRegister', () => {
+    const pswp = lightbox.pswp;
+    pswp.element?.classList.add('pswp--has-thumbs');
+
+    pswp.ui.registerElement({
+      name: 'thumbs',
+      order: 9,
+      isButton: false,
+      appendTo: 'root',
+      onInit: (el, instance) => {
+        el.className = 'pswp__thumbs';
+        el.setAttribute('role', 'tablist');
+        el.setAttribute('aria-label', 'Все фотографии');
+        const track = document.createElement('div');
+        track.className = 'pswp__thumbs-track';
+        // Prevent PhotoSwipe swipe/drag gestures from swallowing thumbnail clicks and scroll.
+        track.addEventListener('pointerdown', (event) => event.stopPropagation());
+        track.addEventListener('mousedown', (event) => event.stopPropagation());
+        el.appendChild(track);
+
+        let ready = false;
+        let pending = null;
+        instance.on('openingAnimationEnd', () => {
+          ready = true;
+          if (pending !== null) {
+            const target = pending;
+            pending = null;
+            instance.goTo(target);
+          }
+        });
+
+        const buttons = links.map((link, index) => {
+          const img = link.querySelector('img');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'pswp__thumb';
+          button.setAttribute('aria-label', `Фото ${index + 1} из ${links.length}`);
+          const thumb = document.createElement('img');
+          thumb.src = img?.currentSrc || img?.getAttribute('src') || link.href;
+          thumb.alt = img?.alt || '';
+          thumb.decoding = 'async';
+          button.appendChild(thumb);
+          button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (ready) instance.goTo(index);
+            else pending = index;
+          });
+          track.appendChild(button);
+          return button;
+        });
+
+        const sync = () => {
+          const current = instance.currIndex;
+          buttons.forEach((button, index) => {
+            const active = index === current;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-current', active ? 'true' : 'false');
+            if (active) button.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          });
+        };
+
+        instance.on('change', sync);
+        sync();
+      },
+    });
+  });
 });

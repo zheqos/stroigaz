@@ -39,12 +39,19 @@ test('рёбра сетки: открытая кромка рисуется вс
   assert.ok(fold[0] < creaseAngle(defaults.outline.normalThreshold));
 });
 
-test('рёбра STEP: только границы BREP-граней, без диагоналей и швов внутри грани', () => {
+test('рёбра STEP: границы BREP-граней с реальным углом, без диагоналей и с фильтрацией плавных скруглений', () => {
   // The cube as one indexed mesh, two triangles per BREP face.
   const faces = quads.map((_, i) => ({ first: i * 2, last: i * 2 + 1 }));
   const edges = featureEdges(cube, soup(cube), triangleFaces(12, faces));
   assert.equal(edges.angles.length, 12);
-  assert.ok([...edges.angles].every(a => a === ALWAYS));
+  assert.ok([...edges.angles].every(a => Math.abs(a - 90) < 1e-3));
+  // Smooth 10° BREP boundary (like a tangent fillet) keeps its 10° angle and is filtered by threshold.
+  const z = Math.tan(10 * Math.PI / 180);
+  const fillet = new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, /* */ 1, 0, 0, 2, 0, z, 1, 1, 0]);
+  const filletEdges = featureEdges(fillet, soup(fillet), triangleFaces(2, [{ first: 0, last: 0 }, { first: 1, last: 1 }]));
+  const seam = [...filletEdges.angles].filter(a => a < ALWAYS);
+  assert.equal(seam.length, 1);
+  assert.ok(Math.abs(seam[0] - 10) < 0.01);
   // One BREP face for the whole cube: a fully closed face has no CAD edges at all.
   const one = featureEdges(cube, soup(cube), triangleFaces(12, [{ first: 0, last: 11 }]));
   assert.equal(one.angles.length, 0);

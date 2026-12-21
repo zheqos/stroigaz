@@ -2,11 +2,11 @@
   "whatsapp": null,
   "telegram": null,
   "departments": [
-    { "name": "Общие вопросы", "email": "stroigaz@bk.ru", "example": false },
-    { "name": "Отдел продаж", "email": "sales@stroygaz.com", "example": true },
-    { "name": "Конструкторский отдел", "email": "project@stroygaz.com", "example": true },
-    { "name": "Отдел закупок", "email": "zakupki@stroygaz.com", "example": true },
-    { "name": "Отдел логистики", "email": "logistics@stroygaz.com", "example": true },
-    { "name": "Бухгалтерия", "email": "buh@stroygaz.com", "example": true }
+    { "name": "Общие вопросы", "email": "info@sg-kirishi.ru", "example": false },
+    { "name": "Отдел продаж", "email": "zakaz@sg-kirishi.ru", "example": true },
+    { "name": "Конструкторский отдел", "email": "kb@sg-kirishi.ru", "example": true },
+    { "name": "Отдел закупок", "email": "zakupki@sg-kirishi.ru", "example": true },
+    { "name": "Отдел логистики", "email": "logist@sg-kirishi.ru", "example": true },
+    { "name": "Бухгалтерия", "email": "fin@sg-kirishi.ru", "example": true }
   ]
 }

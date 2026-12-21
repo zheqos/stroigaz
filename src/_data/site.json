@@ -1,13 +1,13 @@
 {
   "name": "Стройгаз",
   "legalName": "ООО «Стройгаз»",
-  "url": "https://evlaso.github.io/stroigaz/",
+  "url": "https://sg-kirishi.ru/",
   "description": "Проектируем и производим промышленное оборудование: насосные станции, системы водоподготовки, установки дозирования и металлоконструкции. Собственный конструкторский отдел и производство в Киришах с 2006 года.",
   "image": "/assets/og-image.png",
   "locale": "ru_RU",
   "phone": "+7 (81368) 512-19",
   "phoneRaw": "+78136851219",
-  "email": "stroigaz@bk.ru",
+  "email": "info@sg-kirishi.ru",
   "address": {
     "street": "проспект Победы, 30",
     "city": "Кириши",

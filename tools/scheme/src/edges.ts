@@ -141,7 +141,16 @@ export function featureEdges(positions: Float32Array<ArrayBufferLike>, indices: 
       } else if (n === 2) {
         const f1 = face[i + 1];
         if (faceOf) {
-          if (faceOf[f0] !== faceOf[f1] || faceOf[f0] < 0) emit(a, other[i], ALWAYS);
+          if (faceOf[f0] !== faceOf[f1] || faceOf[f0] < 0) {
+            // Keep the real dihedral angle between BREP faces so smooth tangent fillets
+            // can be filtered by the crease threshold, while sharp corners stay crisp.
+            if (faceOf[f0] < 0 || degenerate(f0) || degenerate(f1)) emit(a, other[i], ALWAYS);
+            else {
+              const dot = normals[f0 * 3] * normals[f1 * 3] + normals[f0 * 3 + 1] * normals[f1 * 3 + 1] + normals[f0 * 3 + 2] * normals[f1 * 3 + 2];
+              const angle = Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI;
+              if (angle >= MIN_STORED_ANGLE) emit(a, other[i], angle);
+            }
+          }
         } else if (!degenerate(f0) && !degenerate(f1)) {
           const dot = normals[f0 * 3] * normals[f1 * 3] + normals[f0 * 3 + 1] * normals[f1 * 3 + 1] + normals[f0 * 3 + 2] * normals[f1 * 3 + 2];
           const angle = Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI;

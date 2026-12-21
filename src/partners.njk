@@ -8,6 +8,20 @@ contactIntro: >-
   Разработаем и изготовим оборудование для вашего предприятия с учётом условий эксплуатации.
 ---
 <div class="ids__wrapper">
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+    <defs>
+      <filter id="agpz" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="0.99"/><feFuncG type="linear" slope="1.01"/><feFuncB type="linear" slope="1.065"/></feComponentTransfer></filter>
+      <filter id="onpz" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.045"/><feFuncG type="linear" slope="1.005"/><feFuncB type="linear" slope="0.975"/></feComponentTransfer></filter>
+      <filter id="mnpz" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.035"/><feFuncG type="linear" slope="1.005"/><feFuncB type="linear" slope="0.98"/></feComponentTransfer></filter>
+      <filter id="zsnh" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.015"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="1.0"/></feComponentTransfer></filter>
+      <filter id="nknh" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.01"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="1.005"/></feComponentTransfer></filter>
+      <filter id="tnhk" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.025"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="0.985"/></feComponentTransfer></filter>
+      <filter id="rnk" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.02"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="0.985"/></feComponentTransfer></filter>
+      <filter id="atyrau" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="0.985"/><feFuncG type="linear" slope="1.005"/><feFuncB type="linear" slope="1.04"/></feComponentTransfer></filter>
+      <filter id="kazan" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.025"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="0.98"/></feComponentTransfer></filter>
+      <filter id="belarus" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.025"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="0.99"/></feComponentTransfer></filter>
+    </defs>
+  </svg>
   <div class="ids__space XL" aria-hidden="true"></div>
   <div class="ids__text-width project-intro">
     <h1 class="page-title">Нам доверяют крупные предприятия</h1>
@@ -25,10 +39,10 @@ contactIntro: >-
     {% for project in projects %}
     <article class="project-card" data-industry="{{ project.industry }}" aria-labelledby="project-{{ project.slug }}">
       <div class="project-media" style="--project-image-position: {{ project.imagePosition or '50% 50%' }}; --project-image-fit: {{ project.imageFit or 'cover' }}; --project-image-filter: {{ project.imageFilter or 'saturate(0.85) contrast(1.03) brightness(1.03)' }}; --project-image-scale: {{ project.imageScale or 1 }};">
-      <img class="project-photo" src="{{ project.image }}" alt="{{ project.imageAlt }}" width="{{ project.imageWidth }}" height="{{ project.imageHeight }}" loading="{% if loop.first %}eager{% else %}lazy{% endif %}" decoding="async">
+      <img class="project-photo" src="{{ project.image }}" alt="{{ project.imageAlt }}" width="{{ project.imageWidth }}" height="{{ project.imageHeight }}" loading="{% if loop.index <= 4 %}eager{% else %}lazy{% endif %}" decoding="async">
         {% if project.imageLogoContrast %}<div class="project-logo-contrast" aria-hidden="true"></div>{% endif %}
         <div class="project-client-badge{% if project.slug == 'kazan' or project.slug == 'belarus' %} project-client-badge-compact{% endif %}" style="--project-logo-height: {{ project.logoHeight }}; --project-logo-optical-y: {{ project.logoOpticalY }};">
-          <img class="project-client-logo{% if project.logoTone == 'dark' %} project-client-logo-dark{% endif %}" src="/assets/projects/logos/{{ project.logo }}" alt="{{ project.company }}" loading="lazy" decoding="async">
+          <img class="project-client-logo{% if project.logoTone == 'dark' %} project-client-logo-dark{% endif %}" src="/assets/projects/logos/{{ project.logo }}" alt="{{ project.company }}" loading="{% if loop.index <= 4 %}eager{% else %}lazy{% endif %}" decoding="async">
         </div>
       </div>
       <div class="project-copy">
@@ -43,7 +57,7 @@ contactIntro: >-
     {% endfor %}
     </div>
   </div>
-  <div class="ids__space L" aria-hidden="true"></div>
+  <div class="ids__space XL" aria-hidden="true"></div>
   {% include "project-contact.njk" %}
   {% include "reading-next.njk" %}
   <div class="ids__space XL page-end-space" aria-hidden="true"></div>

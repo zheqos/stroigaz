@@ -1,5 +1,152 @@
 [
   {
+    "slug": "dosing",
+    "title": "Установки дозирования химических реагентов",
+    "description": "Собираем дозирующие насосы, трубопроводы, арматуру и шкаф управления на общей раме. Установка подаёт химические реагенты в заданной дозировке.",
+    "slide": 19,
+    "design": "/assets/cases/dosing-design.webp",
+    "photo": "/assets/cases/dosing-photo.webp",
+    "schematic": "/assets/cases/dosing-3d-schematic.webp",
+    "photos": [
+      {
+        "image": "/assets/cases/dosing-gallery-1.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Установки дозирования химических реагентов — фотография 1"
+      },
+      {
+        "image": "/assets/cases/dosing-gallery-2.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Установки дозирования химических реагентов — фотография 2"
+      }
+    ],
+    "colorIllustration": "/assets/cases/dosing-3d-lit.webp",
+    "illustrationShift": 4.1,
+    "illustrationRatio": 1.1514
+  },
+  {
+    "slug": "cip",
+    "title": "Установки химической промывки",
+    "description": "Рассчитываем установку и подбираем материалы под условия промывки. Насосы, ёмкости и трубопроводы собираем в единый узел.",
+    "slide": 16,
+    "design": "/assets/cases/cip-design.webp",
+    "photo": "/assets/cases/cip-photo.webp",
+    "schematic": "/assets/cases/cip-3d-schematic.webp",
+    "photos": [
+      {
+        "image": "/assets/cases/cip-gallery-1.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Установки химической промывки — фотография 1"
+      },
+      {
+        "image": "/assets/cases/cip-gallery-2.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Установки химической промывки — фотография 2"
+      }
+    ],
+    "colorIllustration": "/assets/cases/cip-3d-lit.webp",
+    "illustrationShift": 9.5,
+    "illustrationRatio": 1.1362
+  },
+  {
+    "slug": "flocculant",
+    "title": "Станции приготовления и дозирования флокулянта",
+    "description": "Собираем полимерные станции: они автоматически растворяют сухой или гранулированный флокулянт и дозируют рабочий раствор в системы очистки воды и обезвоживания осадка.",
+    "design": "/assets/cases/flocculant-gallery-1.webp",
+    "photo": "/assets/cases/flocculant-gallery-1.webp",
+    "schematic": "/assets/cases/flocculant-3d-schematic.webp",
+    "photos": [
+      {
+        "image": "/assets/cases/flocculant-gallery-1.webp",
+        "width": 1280,
+        "height": 960,
+        "alt": "Станции приготовления и дозирования флокулянта — фотография 1"
+      },
+      {
+        "image": "/assets/cases/flocculant-gallery-2.webp",
+        "width": 1800,
+        "height": 1350,
+        "alt": "Станции приготовления и дозирования флокулянта — фотография 2"
+      },
+      {
+        "image": "/assets/cases/flocculant-gallery-3.webp",
+        "width": 1800,
+        "height": 1350,
+        "alt": "Станции приготовления и дозирования флокулянта — фотография 3"
+      }
+    ],
+    "colorIllustration": "/assets/cases/flocculant-3d-lit.webp",
+    "illustrationShift": 10.3,
+    "illustrationRatio": 1.2628
+  },
+  {
+    "slug": "structures",
+    "title": "Опорные конструкции и площадки обслуживания",
+    "description": "Разрабатываем опоры и площадки под конкретное оборудование. При расчёте и изготовлении учитываем его присоединительные размеры.",
+    "slide": 15,
+    "design": "/assets/cases/structures-design.webp",
+    "photo": "/assets/cases/structures-photo.webp",
+    "schematic": "/assets/cases/structures-3d-schematic.webp",
+    "photos": [
+      {
+        "image": "/assets/cases/structures-gallery-1.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Опорные конструкции и площадки обслуживания — фотография 1"
+      },
+      {
+        "image": "/assets/cases/structures-gallery-2.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Опорные конструкции и площадки обслуживания — фотография 2"
+      }
+    ],
+    "colorIllustration": "/assets/cases/structures-3d-lit.webp",
+    "illustrationShift": 4.2,
+    "illustrationRatio": 0.9447
+  },
+  {
+    "slug": "boiler",
+    "title": "Котельные для газового оборудования",
+    "description": "Утеплённый корпус защищает газовое оборудование при уличном размещении. Внутри устанавливаем основные агрегаты и вспомогательное оборудование.",
+    "slide": 14,
+    "design": "/assets/cases/boiler-design.webp",
+    "photo": "/assets/cases/boiler-photo.webp",
+    "schematic": "/assets/cases/boiler-3d-schematic.webp",
+    "photos": [
+      {
+        "image": "/assets/cases/boiler-gallery-1.webp",
+        "width": 524,
+        "height": 712,
+        "alt": "Котельные для газового оборудования — фотография 1"
+      },
+      {
+        "image": "/assets/cases/boiler-gallery-2.webp",
+        "width": 960,
+        "height": 1280,
+        "alt": "Котельные для газового оборудования — фотография 2"
+      },
+      {
+        "image": "/assets/cases/boiler-gallery-3.webp",
+        "width": 911,
+        "height": 1177,
+        "alt": "Котельные для газового оборудования — фотография 3"
+      },
+      {
+        "image": "/assets/cases/boiler-gallery-4.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Котельные для газового оборудования — фотография 4"
+      }
+    ],
+    "colorIllustration": "/assets/cases/boiler-3d-lit.webp",
+    "illustrationShift": -15.8,
+    "illustrationRatio": 0.6936
+  },
+  {
     "slug": "sampling",
     "title": "Станции отбора проб высокого давления",
     "description": "Подбираем материалы для работы под высоким давлением и в агрессивных средах. Для соединения труб используем обжимные фитинги.",
@@ -38,147 +185,6 @@
     "illustrationRatio": 0.609
   },
   {
-    "slug": "boiler",
-    "title": "Котельные для газового оборудования",
-    "description": "Утеплённый корпус защищает газовое оборудование при уличном размещении. Внутри устанавливаем основные агрегаты и вспомогательное оборудование.",
-    "slide": 14,
-    "design": "/assets/cases/boiler-design.webp",
-    "photo": "/assets/cases/boiler-photo.webp",
-    "schematic": "/assets/cases/boiler-3d-schematic.webp",
-    "photos": [
-      {
-        "image": "/assets/cases/boiler-gallery-1.webp",
-        "width": 524,
-        "height": 712,
-        "alt": "Котельные для газового оборудования — фотография 1"
-      },
-      {
-        "image": "/assets/cases/boiler-gallery-2.webp",
-        "width": 960,
-        "height": 1280,
-        "alt": "Котельные для газового оборудования — фотография 2"
-      },
-      {
-        "image": "/assets/cases/boiler-gallery-3.webp",
-        "width": 911,
-        "height": 1177,
-        "alt": "Котельные для газового оборудования — фотография 3"
-      },
-      {
-        "image": "/assets/cases/boiler-gallery-4.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Котельные для газового оборудования — фотография 4"
-      }
-    ],
-    "colorIllustration": "/assets/cases/boiler-3d-lit.webp",
-    "illustrationShift": -15.6,
-    "illustrationRatio": 0.6795
-  },
-  {
-    "slug": "structures",
-    "title": "Опорные конструкции и площадки обслуживания",
-    "description": "Разрабатываем опоры и площадки под конкретное оборудование. При расчёте и изготовлении учитываем его присоединительные размеры.",
-    "slide": 15,
-    "design": "/assets/cases/structures-design.webp",
-    "photo": "/assets/cases/structures-photo.webp",
-    "schematic": "/assets/cases/structures-3d-schematic.webp",
-    "photos": [
-      {
-        "image": "/assets/cases/structures-gallery-1.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Опорные конструкции и площадки обслуживания — фотография 1"
-      },
-      {
-        "image": "/assets/cases/structures-gallery-2.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Опорные конструкции и площадки обслуживания — фотография 2"
-      }
-    ],
-    "colorIllustration": "/assets/cases/structures-3d-lit.webp",
-    "illustrationShift": 8.0,
-    "illustrationRatio": 1.015
-  },
-  {
-    "slug": "cip",
-    "title": "Установки химической промывки",
-    "description": "Рассчитываем установку и подбираем материалы под условия промывки. Насосы, ёмкости и трубопроводы собираем в единый узел.",
-    "slide": 16,
-    "design": "/assets/cases/cip-design.webp",
-    "photo": "/assets/cases/cip-photo.webp",
-    "schematic": "/assets/cases/cip-3d-schematic.webp",
-    "photos": [
-      {
-        "image": "/assets/cases/cip-gallery-1.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Установки химической промывки — фотография 1"
-      },
-      {
-        "image": "/assets/cases/cip-gallery-2.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Установки химической промывки — фотография 2"
-      }
-    ],
-    "colorIllustration": "/assets/cases/cip-3d-lit.webp",
-    "illustrationShift": 11.7,
-    "illustrationRatio": 1.3162
-  },
-  {
-    "slug": "osmosis",
-    "title": "Установки обратного осмоса",
-    "description": "При проектировании используем расчёты ROSA и VONTRON. Изготавливаем рамы и обвязку из нержавеющей стали и полимерных материалов.",
-    "slide": 17,
-    "design": "/assets/cases/osmosis-design.webp",
-    "photo": "/assets/cases/osmosis-photo.webp",
-    "schematic": "/assets/cases/osmosis-schematic.svg",
-    "photos": [
-      {
-        "image": "/assets/cases/osmosis-gallery-1.webp",
-        "width": 1800,
-        "height": 1350,
-        "alt": "Установки обратного осмоса — фотография 1"
-      },
-      {
-        "image": "/assets/cases/osmosis-gallery-2.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Установки обратного осмоса — фотография 2"
-      }
-    ],
-    "colorIllustration": "/assets/cases/osmosis-lit.webp",
-    "illustrationShift": 3.1,
-    "illustrationRatio": 0.9677
-  },
-  {
-    "slug": "decarbonization",
-    "title": "Блоки декарбонизации",
-    "description": "Делаем блоки, которые удаляют из воды свободный диоксид углерода. Это защищает системы водоснабжения и оборудование от углекислотной коррозии.",
-    "design": "/assets/cases/decarbonization-gallery-1.webp",
-    "photo": "/assets/cases/decarbonization-gallery-1.webp",
-    "schematic": "/assets/cases/decarbonization-3d-schematic.webp",
-    "photos": [
-      {
-        "image": "/assets/cases/decarbonization-gallery-1.webp",
-        "width": 1800,
-        "height": 1347,
-        "alt": "Блоки декарбонизации — фотография 1"
-      },
-      {
-        "image": "/assets/cases/decarbonization-gallery-2.webp",
-        "width": 1800,
-        "height": 1347,
-        "alt": "Блоки декарбонизации — фотография 2"
-      }
-    ],
-    "colorIllustration": "/assets/cases/decarbonization-3d-lit.webp",
-    "illustrationShift": 15.5,
-    "illustrationRatio": 0.8611
-  },
-  {
     "slug": "vacuum",
     "title": "Установка вакуумирования активного ила",
     "description": "Собираем установку из башни вакуумирования и автономной блочно-модульной насосной станции. Установка удаляет воздух из активного ила — это улучшает работу вторичных отстойников.",
@@ -205,107 +211,29 @@
     "illustrationRatio": 1.015
   },
   {
-    "slug": "dosing",
-    "title": "Установки дозирования химических реагентов",
-    "description": "Собираем дозирующие насосы, трубопроводы, арматуру и шкаф управления на общей раме. Установка подаёт химические реагенты в заданной дозировке.",
-    "slide": 19,
-    "design": "/assets/cases/dosing-design.webp",
-    "photo": "/assets/cases/dosing-photo.webp",
-    "schematic": "/assets/cases/dosing-3d-schematic.webp",
+    "slug": "decarbonization",
+    "title": "Блоки декарбонизации",
+    "description": "Делаем блоки, которые удаляют из воды свободный диоксид углерода. Это защищает системы водоснабжения и оборудование от углекислотной коррозии.",
+    "design": "/assets/cases/decarbonization-gallery-1.webp",
+    "photo": "/assets/cases/decarbonization-gallery-1.webp",
+    "schematic": "/assets/cases/decarbonization-3d-schematic.webp",
     "photos": [
       {
-        "image": "/assets/cases/dosing-gallery-1.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Установки дозирования химических реагентов — фотография 1"
-      },
-      {
-        "image": "/assets/cases/dosing-gallery-2.webp",
-        "width": 1024,
-        "height": 1024,
-        "alt": "Установки дозирования химических реагентов — фотография 2"
-      }
-    ],
-    "colorIllustration": "/assets/cases/dosing-3d-lit.webp",
-    "illustrationShift": 4.1,
-    "illustrationRatio": 1.1514
-  },
-  {
-    "slug": "flocculant",
-    "title": "Станции приготовления и дозирования флокулянта",
-    "description": "Собираем полимерные станции: они автоматически растворяют сухой или гранулированный флокулянт и дозируют рабочий раствор в системы очистки воды и обезвоживания осадка.",
-    "design": "/assets/cases/flocculant-gallery-1.webp",
-    "photo": "/assets/cases/flocculant-gallery-1.webp",
-    "schematic": "/assets/cases/flocculant-3d-schematic.webp",
-    "photos": [
-      {
-        "image": "/assets/cases/flocculant-gallery-1.webp",
-        "width": 1280,
-        "height": 960,
-        "alt": "Станции приготовления и дозирования флокулянта — фотография 1"
-      },
-      {
-        "image": "/assets/cases/flocculant-gallery-2.webp",
-        "width": 1800,
-        "height": 1350,
-        "alt": "Станции приготовления и дозирования флокулянта — фотография 2"
-      },
-      {
-        "image": "/assets/cases/flocculant-gallery-3.webp",
-        "width": 1800,
-        "height": 1350,
-        "alt": "Станции приготовления и дозирования флокулянта — фотография 3"
-      }
-    ],
-    "colorIllustration": "/assets/cases/flocculant-3d-lit.webp",
-    "illustrationShift": 10.3,
-    "illustrationRatio": 1.2628
-  },
-  {
-    "slug": "surface-water",
-    "title": "Установка очистки поверхностных вод",
-    "description": "Оборудование для очистки воды размещаем в отдельном модуле. Внутри корпуса — трубопроводы, запорная арматура и шкаф управления.",
-    "slide": 20,
-    "design": "/assets/cases/surface-water-design.webp",
-    "photo": "/assets/cases/surface-water-photo.webp",
-    "schematic": "/assets/cases/surface-water-schematic.svg",
-    "photos": [
-      {
-        "image": "/assets/cases/surface-water-gallery-1.webp",
-        "width": 866,
-        "height": 866,
-        "alt": "Установка очистки поверхностных вод — фотография 1"
-      }
-    ],
-    "colorIllustration": "/assets/cases/surface-water-lit.webp",
-    "illustrationShift": -0.1,
-    "illustrationRatio": 1.131
-  },
-  {
-    "slug": "water-pumping",
-    "title": "Насосная станция технического водоснабжения",
-    "description": "Насосы, трубопроводы и управление размещаем в отдельном модуле. Станция подаёт техническую воду в автоматическом режиме.",
-    "slide": 21,
-    "design": "/assets/cases/water-pumping-design.webp",
-    "photo": "/assets/cases/water-pumping-photo.webp",
-    "schematic": "/assets/cases/water-pumping-schematic.svg",
-    "photos": [
-      {
-        "image": "/assets/cases/water-pumping-gallery-1.webp",
-        "width": 780,
-        "height": 780,
-        "alt": "Насосная станция технического водоснабжения — фотография 1"
-      },
-      {
-        "image": "/assets/cases/water-pumping-gallery-2.webp",
+        "image": "/assets/cases/decarbonization-gallery-1.webp",
         "width": 1800,
         "height": 1347,
-        "alt": "Насосная станция технического водоснабжения — фотография 2"
+        "alt": "Блоки декарбонизации — фотография 1"
+      },
+      {
+        "image": "/assets/cases/decarbonization-gallery-2.webp",
+        "width": 1800,
+        "height": 1347,
+        "alt": "Блоки декарбонизации — фотография 2"
       }
     ],
-    "colorIllustration": "/assets/cases/water-pumping-lit.webp",
-    "illustrationShift": -0.1,
-    "illustrationRatio": 1.131
+    "colorIllustration": "/assets/cases/decarbonization-3d-lit.webp",
+    "illustrationShift": 15.5,
+    "illustrationRatio": 0.8611
   },
   {
     "slug": "sewage-pumping",
@@ -341,11 +269,87 @@
       }
     ],
     "colorIllustration": "/assets/cases/sewage-pumping-3d-lit.webp",
-    "illustrationShift": 17.2,
-    "illustrationRatio": 0.6154
+    "illustrationShift": 18.5,
+    "illustrationRatio": 0.5766
+  },
+  {
+    "slug": "osmosis",
+    "hidden": true,
+    "title": "Установки обратного осмоса",
+    "description": "При проектировании используем расчёты ROSA и VONTRON. Изготавливаем рамы и обвязку из нержавеющей стали и полимерных материалов.",
+    "slide": 17,
+    "design": "/assets/cases/osmosis-design.webp",
+    "photo": "/assets/cases/osmosis-photo.webp",
+    "schematic": "/assets/cases/osmosis-schematic.svg",
+    "photos": [
+      {
+        "image": "/assets/cases/osmosis-gallery-1.webp",
+        "width": 1800,
+        "height": 1350,
+        "alt": "Установки обратного осмоса — фотография 1"
+      },
+      {
+        "image": "/assets/cases/osmosis-gallery-2.webp",
+        "width": 1024,
+        "height": 1024,
+        "alt": "Установки обратного осмоса — фотография 2"
+      }
+    ],
+    "colorIllustration": "/assets/cases/osmosis-lit.webp",
+    "illustrationShift": 3.1,
+    "illustrationRatio": 0.9677
+  },
+  {
+    "slug": "surface-water",
+    "hidden": true,
+    "title": "Установка очистки поверхностных вод",
+    "description": "Оборудование для очистки воды размещаем в отдельном модуле. Внутри корпуса — трубопроводы, запорная арматура и шкаф управления.",
+    "slide": 20,
+    "design": "/assets/cases/surface-water-design.webp",
+    "photo": "/assets/cases/surface-water-photo.webp",
+    "schematic": "/assets/cases/surface-water-schematic.svg",
+    "photos": [
+      {
+        "image": "/assets/cases/surface-water-gallery-1.webp",
+        "width": 866,
+        "height": 866,
+        "alt": "Установка очистки поверхностных вод — фотография 1"
+      }
+    ],
+    "colorIllustration": "/assets/cases/surface-water-lit.webp",
+    "illustrationShift": -0.1,
+    "illustrationRatio": 1.131
+  },
+  {
+    "slug": "water-pumping",
+    "hidden": true,
+    "title": "Насосная станция технического водоснабжения",
+    "description": "Насосы, трубопроводы и управление размещаем в отдельном модуле. Станция подаёт техническую воду в автоматическом режиме.",
+    "slide": 21,
+    "design": "/assets/cases/water-pumping-design.webp",
+    "photo": "/assets/cases/water-pumping-photo.webp",
+    "schematic": "/assets/cases/water-pumping-schematic.svg",
+    "photos": [
+      {
+        "image": "/assets/cases/water-pumping-gallery-1.webp",
+        "width": 780,
+        "height": 780,
+        "alt": "Насосная станция технического водоснабжения — фотография 1"
+      },
+      {
+        "image": "/assets/cases/water-pumping-gallery-2.webp",
+        "width": 1800,
+        "height": 1347,
+        "alt": "Насосная станция технического водоснабжения — фотография 2"
+      }
+    ],
+    "colorIllustration": "/assets/cases/water-pumping-lit.webp",
+    "illustrationShift": -0.1,
+    "illustrationRatio": 1.131
   },
   {
     "slug": "drinking-water",
+    "hidden": true,
     "title": "Мобильный комплекс подготовки питьевой воды",
     "description": "Поставляем модуль в полной заводской готовности для питьевого водоснабжения месторождений, экспедиций и коттеджных посёлков. Комплекс также предназначен для работы при чрезвычайных ситуациях.",
     "slide": 22,

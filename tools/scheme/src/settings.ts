@@ -1,10 +1,13 @@
-import type { ExportStyle, Preset, Tessellation, ViewStyle } from './types.ts';
+import type { ExportStyle, Preset, Projection, Tessellation, ViewStyle } from './types.ts';
 
 export const WIDTH = 760;
 export const HEIGHT = 500;
 export const PAD = 20;
 export const AZIMUTH = 55 * Math.PI / 180;
-export const ELEVATION = 31 * Math.PI / 180;
+export const ELEVATION_DEG = 31;
+export const ELEVATION = ELEVATION_DEG * Math.PI / 180;
+export const ELEVATION_MAX = 60;
+export const MIN_PART_MAX = 10;
 export const MAX_FILE_BYTES = 384 * 1024 ** 2;
 export const MAX_TRIANGLES = 5_000_000;
 export const MAX_MESH_BYTES = 512 * 1024 ** 2;
@@ -21,6 +24,8 @@ export const TOO_LARGE = 'Файл слишком большой для брау
 
 export const defaults: Preset = {
   version: 1,
+  projection: 'iso',
+  elevation: ELEVATION_DEG,
   rotation: 0,
   mirrorX: false,
   view: { zoom: 1, panX: 0, panY: 0 },
@@ -38,6 +43,8 @@ export const defaults: Preset = {
     simplify: 0,
     // Off: inner silhouettes as heavy as the outer contour. ≈ edgeWidth — light railings.
     innerWidth: 0,
+    // Off: every part is shown. 1–2% hides bolts, nuts, washers and clamps on assemblies.
+    minPartSize: 0,
     lineColor: '#383e43',
     background: '#ffffff',
   },
@@ -48,6 +55,20 @@ export const defaults: Preset = {
   },
   export: { frame: 'model', transparent: true },
 };
+
+/** Canonical IKEA-manual contour recipe: bold outer silhouette, light interior, hidden fasteners. */
+export const IKEA_OUTLINE = Object.freeze({
+  depthThreshold: 0.002,
+  normalThreshold: 0.32,
+  silhouetteWidth: 2.2,
+  edgeWidth: 0.75,
+  haloGap: 1.5,
+  simplify: 0,
+  innerWidth: 0.85,
+  minPartSize: 1.5,
+  lineColor: '#383e43',
+  background: '#ffffff',
+});
 
 /** Model-mode edges: 0.75 px at 1×, dark and translucent, over the shading. */
 export const MODEL_EDGE = Object.freeze({ width: 0.75, color: '#1b2024', opacity: 0.55 });
@@ -134,8 +155,15 @@ export function parsePreset(value: unknown): Preset {
   if (ex !== undefined && (!ex || typeof ex !== 'object')) throw new Error('Некорректный блок export');
   if (ex?.frame !== undefined && ex.frame !== 'model' && ex.frame !== 'screen') throw new Error('Некорректное поле «экспорт»');
   // Presets before the transparent export get the default: no background.
+  if (v.projection !== undefined && v.projection !== 'iso' && v.projection !== 'front') throw new Error('Некорректное поле «проекция»');
+  const projection = (v.projection as Projection | undefined) ?? defaults.projection;
+  const elevation = v.elevation === undefined
+    ? (projection === 'front' ? 0 : ELEVATION_DEG)
+    : Math.round(numeric(v.elevation, 0, ELEVATION_MAX, 'наклон'));
   return {
     version: 1,
+    projection,
+    elevation,
     rotation: degrees(numeric(v.rotation, -36000, 36000, 'поворот')),
     mirrorX: v.mirrorX,
     view: {
@@ -153,6 +181,7 @@ export function parsePreset(value: unknown): Preset {
       simplify: o.simplify === undefined ? defaults.outline.simplify : numeric(o.simplify, 0, SIMPLIFY_MAX, 'упрощение'),
       // Presets before the outer contour: every silhouette has the silhouette width.
       innerWidth: o.innerWidth === undefined ? defaults.outline.innerWidth : numeric(o.innerWidth, 0, 6, 'внутри'),
+      minPartSize: o.minPartSize === undefined ? defaults.outline.minPartSize : numeric(o.minPartSize, 0, MIN_PART_MAX, 'мелочь'),
       lineColor: color(o.lineColor),
       background: color(o.background),
     },
@@ -168,15 +197,29 @@ export function parsePreset(value: unknown): Preset {
   };
 }
 
-/** Projection in original STEP axes, identical to iso-kit/line-scene. */
-export function projectStep(x: number, y: number, z: number, rotation: number, mirrorX: boolean): [number, number] {
+/**
+ * Effective projection angles and model Z-rotation offset.
+ * Keeping the camera at world azimuth AZIMUTH in both projections preserves the studio HDR
+ * and shadow rig orientation; in `front` mode the model is shifted so 0°/90°/180°/270° face
+ * the orthogonal STEP axes straight on (+X right, +Z up, +Y towards the camera at 0°).
+ */
+export function cameraAngles(projection: Projection, elevationDeg?: number): { azimuth: number; elevation: number; rotationOffset: number } {
+  const deg = elevationDeg ?? (projection === 'front' ? 0 : ELEVATION_DEG);
+  const elevation = deg * Math.PI / 180;
+  if (projection === 'front') return { azimuth: Math.PI / 2, elevation, rotationOffset: AZIMUTH - Math.PI / 2 };
+  return { azimuth: AZIMUTH, elevation, rotationOffset: 0 };
+}
+
+/** Projection in original STEP axes, identical to iso-kit/line-scene in `iso` mode. */
+export function projectStep(x: number, y: number, z: number, rotation: number, mirrorX: boolean, projection: Projection = 'iso', elevationDeg?: number): [number, number] {
   const r = rotation * Math.PI / 180;
   const mx = mirrorX ? -x : x;
   const tx = Math.cos(r) * mx - Math.sin(r) * y;
   const ty = Math.sin(r) * mx + Math.cos(r) * y;
+  const { azimuth, elevation } = cameraAngles(projection, elevationDeg);
   return [
-    tx * Math.sin(AZIMUTH) - ty * Math.cos(AZIMUTH),
-    (tx * Math.cos(AZIMUTH) + ty * Math.sin(AZIMUTH)) * Math.sin(ELEVATION) - z * Math.cos(ELEVATION),
+    tx * Math.sin(azimuth) - ty * Math.cos(azimuth),
+    (tx * Math.cos(azimuth) + ty * Math.sin(azimuth)) * Math.sin(elevation) - z * Math.cos(elevation),
   ];
 }
 
@@ -196,4 +239,26 @@ export function baseName(name: string): string { return name.replace(/\.[^./\\]+
 /** Crease angle in degrees for a normal-difference threshold |n₁ − n₂| of unit normals. */
 export function creaseAngle(normalThreshold: number): number {
   return 2 * Math.asin(Math.min(1, normalThreshold / 2)) * 180 / Math.PI;
+}
+
+/**
+ * Parse a user-typed value for a numeric control: accepts `.` or `,`, optional units
+ * (`°`, `×`, `x`, `px`), «нет» as 0, and (for the normal threshold) angles like `45°`.
+ */
+export function parseNumericInput(raw: string, options?: { allowAngle?: boolean }): number | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (/^(?:нет|выкл|off)$/i.test(trimmed)) return 0;
+  const normalized = trimmed.replace(/,/g, '.');
+  if (options?.allowAngle && /°$/.test(normalized)) {
+    const body = normalized.slice(0, -1).trim();
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(body)) return undefined;
+    const deg = Number(body);
+    if (!Number.isFinite(deg) || deg < 0 || deg > 180) return undefined;
+    return 2 * Math.sin(deg * Math.PI / 360);
+  }
+  const cleaned = normalized.replace(/\s*(?:°|×|x|х|px|пкс|%)$/i, '').trim();
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleaned)) return undefined;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : undefined;
 }

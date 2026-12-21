@@ -43,15 +43,17 @@ export function featureEdgeMaterial(depthTexture: THREE.DepthTexture, texel: THR
     depthTest: false, depthWrite: false,
     uniforms: {
       depthBuffer: { value: depthTexture }, texel: { value: texel },
-      minAngle: { value: 30 }, bias: { value: 0 },
+      minAngle: { value: 30 }, minPartSize: { value: 0 }, bias: { value: 0 },
     },
     vertexShader: `
       attribute float angle;
+      attribute float partSize;
       uniform float minAngle;
+      uniform float minPartSize;
       void main() {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-        // Below the crease threshold: move the whole segment outside the clip volume.
-        if (angle < minAngle) gl_Position = vec4(2., 2., 2., 1.);
+        // Below the crease or part-size threshold: move the whole segment outside the clip volume.
+        if (angle < minAngle || partSize < minPartSize) gl_Position = vec4(2., 2., 2., 1.);
       }
     `,
     fragmentShader: `
@@ -498,6 +500,7 @@ export class OutlinePass {
     c.normalThreshold.value = style.normalThreshold;
     c.worldToDepth.value.set(frameWidth / depthRange, (camera.top - camera.bottom) / depthRange);
     this.edges.uniforms.minAngle.value = creaseAngle(style.normalThreshold);
+    this.edges.uniforms.minPartSize.value = style.minPartSize;
     this.edges.uniforms.bias.value = EDGE_BIAS_PX * frameWidth / this.target.width / depthRange;
     const simplify = style.simplify > 0;
     if (simplify && !this.dense) {

@@ -9,6 +9,8 @@ export interface ShadeOptions {
   shading: ShadingStyle;
   /** Outline crease threshold: mesh edges flatter than it are not drawn here either. */
   normalThreshold: number;
+  /** Minimum part size (% of model diagonal): smaller parts' edges stay hidden. */
+  minPartSize: number;
   background: string;
   /** No background: alpha = model coverage, premultiplied (PNG export only). */
   transparent: boolean;
@@ -164,6 +166,7 @@ export class ShadedPass {
       if (this.hasEdges) {
         const frameWidth = camera.right - camera.left, depthRange = camera.far - camera.near;
         this.edges.uniforms.minAngle.value = creaseAngle(o.normalThreshold);
+        this.edges.uniforms.minPartSize.value = o.minPartSize;
         this.edges.uniforms.bias.value = EDGE_BIAS_PX * frameWidth / this.width / depthRange;
         scene.overrideMaterial = this.edges;
         camera.layers.set(EDGE_LAYER);

@@ -9,23 +9,25 @@ test('настоящая three.js камера + Rz/Mx/отражение Y со
   const v = Object.create(Viewer.prototype) as Viewer & { positions: Float32Array[] };
   Object.assign(v, { positions: [new Float32Array([-20, -50, -70, 20, 50, 70, 2, -7, 9])], model: new THREE.Group(), camera: new THREE.OrthographicCamera() });
   v.camera.up.set(0, 0, 1);
-  for (const rotation of [0, 45, 350]) for (const mirrorX of [false, true]) {
-    const preset = { ...defaults, rotation, mirrorX };
-    v.fit(preset);
-    const points = [[-20, -50, -70], [20, 50, 70], [2, -7, 9]];
-    const expected = points.map(p => projectStep(p[0], p[1], p[2], rotation, mirrorX));
-    const xs = expected.map(p => p[0]), ys = expected.map(p => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const scale = Math.min((WIDTH - PAD * 2) / (x1 - x0), (HEIGHT - PAD * 2) / (y1 - y0));
-    points.forEach((p, i) => {
-      const actual = new THREE.Vector3(...p).applyMatrix4(v.model.matrixWorld);
-      actual.y *= -1;
-      actual.project(v.camera);
-      const x = (actual.x + 1) * WIDTH / 2, y = (1 - actual.y) * HEIGHT / 2;
-      assert.ok(Math.abs(x - (WIDTH / 2 + (expected[i][0] - (x0 + x1) / 2) * scale)) < 1e-5);
-      assert.ok(Math.abs(y - (HEIGHT / 2 + (expected[i][1] - (y0 + y1) / 2) * scale)) < 1e-5);
-      assert.ok(actual.z >= -1 && actual.z <= 1, 'внутри depth clipping');
-    });
+  for (const [projection, elevation] of [['iso', 31], ['iso', 15], ['front', 0], ['front', 12]] as const) {
+    for (const rotation of [0, 45, 90, 350]) for (const mirrorX of [false, true]) {
+      const preset = { ...defaults, projection, elevation, rotation, mirrorX };
+      v.fit(preset);
+      const points = [[-20, -50, -70], [20, 50, 70], [2, -7, 9]];
+      const expected = points.map(p => projectStep(p[0], p[1], p[2], rotation, mirrorX, projection, elevation));
+      const xs = expected.map(p => p[0]), ys = expected.map(p => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const scale = Math.min((WIDTH - PAD * 2) / (x1 - x0), (HEIGHT - PAD * 2) / (y1 - y0));
+      points.forEach((p, i) => {
+        const actual = new THREE.Vector3(...p).applyMatrix4(v.model.matrixWorld);
+        actual.y *= -1;
+        actual.project(v.camera);
+        const x = (actual.x + 1) * WIDTH / 2, y = (1 - actual.y) * HEIGHT / 2;
+        assert.ok(Math.abs(x - (WIDTH / 2 + (expected[i][0] - (x0 + x1) / 2) * scale)) < 1e-5);
+        assert.ok(Math.abs(y - (HEIGHT / 2 + (expected[i][1] - (y0 + y1) / 2) * scale)) < 1e-5);
+        assert.ok(actual.z >= -1 && actual.z <= 1, 'внутри depth clipping');
+      });
+    }
   }
 });
 

@@ -1,35 +1,97 @@
-// Simplified process skid for the large homepage illustration. The visual
-// keeps the tank bodies, pumps, common frame and connecting pipework;
-// dimensions, ribs, fasteners and control details are intentionally omitted.
+// Abstract industrial process skid for the homepage hero:
+// clean, sculptural, solid forms with intentional framing —
+// a large reagent/CIP tank on twin plinths, a sleek control cabinet tucked beside it,
+// a heavy centrifugal pump unit, a compact vertical dampener with gauge,
+// and three long horizontal membrane housings cleanly bleeding off the right edge.
 import { scene } from './line-scene.mjs';
 import { boxCorners } from './iso-kit.mjs';
-const s=scene(boxCorners({x:-138,y:-60,w:284,d:155,r:0},0,184),'Упрощённая схема технологического узла: ёмкости и насосы на общей раме.');
-const {box,panel,occluder,cable,feet}=s;
-function cylinder(x,y,z,r,h,axis='z'){
- const tangent=(axis==='z'?55*Math.PI/180:Math.atan2(Math.sin(31*Math.PI/180),Math.sin(55*Math.PI/180)*Math.cos(31*Math.PI/180)))+Math.PI/2;
- const point=(i,end)=>{const t=i/32*Math.PI*2+tangent;return axis==='z'?[x+r*Math.cos(t),y+r*Math.sin(t),z+end]:[x+end,y+r*Math.cos(t),z+r*Math.sin(t)];};
- const rings=[0,h].map(end=>Array.from({length:32},(_,i)=>point(i,end)));
- panel([...rings[0]].reverse());panel(rings[1]);
- for(let i=0;i<32;i++){const j=(i+1)%32;occluder([rings[0][i],rings[0][j],rings[1][j],rings[1][i]]);}
- for(const i of [0,16])cable([rings[0][i],rings[1][i]],false);
+
+const s = scene(
+  boxCorners({ x: -162, y: -66, w: 320, d: 158, r: 0 }, 0, 158),
+  'Абстрактная схема технологического узла: ёмкость, шкаф управления, насосный агрегат и мембранные модули на общей раме.'
+);
+const { box, revolve, feet } = s;
+
+// Smooth cylinder (revolvedMesh emits only rim circles + silhouette tangent lines).
+function cyl(x, y, z, r, h, axis = 'z', seg = 36) {
+  revolve(x, y, z, [[0, 0], [r, 0], [r, h], [0, h]], { axis, segments: seg });
 }
-feet(-128,-48,264,126);
-for(const y of [-48,72])box(-128,y,264,6,12,12);
-for(const x of [-128,130])box(x,-42,6,114,12,12);
-for(const x of [-86,-27]){
- box(x-24,-35,48,54,24,10);
- cylinder(x,-8,34,22,99);
- cylinder(x,-8,133,8,7);
- cable([[x,-8,140],[x,-8,157],[x,36,157],[x,36,67]]);
+
+// Large flat-top process tank with a clean bevelled shoulder.
+function tank(x, y, z, r, h) {
+  revolve(x, y, z, [[0, 0], [r, 0], [r, h - 6], [r - 5, h], [0, h]], {
+    axis: 'z',
+    segments: 40,
+  });
 }
-for(const x of [-80,-12]){
- box(x,35,53,31,24,6);
- cylinder(x+4,50,43,12,28,'x');
- cylinder(x+32,50,43,16,12,'x');
- for(const dx of [8,34])box(x+dx,41,6,18,30,3);
- cable([[x+40,50,59],[x+40,50,79],[x+40,72,79]]);
+
+// Flanged collar along an axis.
+function flange(x, y, z, r, thick = 3.2, axis = 'z') {
+  cyl(x, y, z, r, thick, axis, 28);
 }
-cable([[-86,36,67],[-86,72,67],[108,72,67],[108,72,79],[-40,72,79]]);
-box(69,-39,57,62,24,111);box(72,23,51,2,31,96);
-cable([[97,-8,135],[97,-8,166],[-86,-8,166],[-86,-8,140]]);
-s.finish('hero-equipment','src/assets/hero-equipment-schematic.svg',{ink:'#ffffff',color:false,fit:true,relief:true});
+
+// --- 1. Clean heavy skid base on 4 corner feet (uninterrupted front beam diagonal) ---
+feet(-148, -56, 296, 134);
+for (const y of [-56, 70]) box(-148, y, 296, 8, 12, 11);
+for (const x of [-148, -14, 140]) box(x, -48, 8, 118, 12, 11);
+
+// --- 2. Main process tank (back-left — calm, sculptural hero volume) ---
+const tx = -82, ty = -14, tr = 38;
+for (const dx of [-25, 15]) {
+  box(tx + dx, ty - 27, 10, 54, 23, 13);
+}
+tank(tx, ty, 36, tr, 104);
+// Clean top hatch + flanged nozzle sitting flush inside the tank roof with generous margin
+cyl(tx - 10, ty + 6, 140, 10.2, 4.2, 'z', 32);
+cyl(tx + 11, ty - 2, 140, 5.2, 7.2, 'z', 24);
+flange(tx + 11, ty - 2, 147.2, 8.2, 3.0, 'z');
+
+// --- 3. Tall clean control cabinet (spaced cleanly from tank silhouette — zero tangent collision) ---
+box(-14, -48, 60, 44, 23, 114);
+box(-8, -4, 48, 2.5, 31, 96);
+box(0, -1.5, 22, 1.5, 100, 15);
+
+// --- 4. Heavy centrifugal pump unit (front-left — solid, legible focal piece) ---
+box(-136, 30, 68, 36, 23, 6);
+cyl(-130, 48, 43, 13, 30, 'x', 32);
+cyl(-100, 48, 43, 7.5, 9, 'x', 24);
+cyl(-91, 48, 43, 17, 13, 'x', 32);
+cyl(-84.5, 48, 60, 5.2, 12, 'z', 24);
+flange(-84.5, 48, 72, 8.6, 3, 'z');
+cyl(-84.5, 24, 43, 5.0, 9.0, 'y', 24);
+
+// --- 5. Compact vertical dampener column with top pressure gauge (mid-left) ---
+cyl(-50, 48, 23, 10, 46, 'z', 28);
+flange(-50, 48, 69, 12.5, 3.5, 'z');
+cyl(-50, 48, 72.5, 2.4, 6.5, 'z', 16);
+cyl(-50, 45.8, 87, 8.0, 4.4, 'y', 28);
+cyl(-79.5, 48, 66, 4.0, 19.5, 'x', 20);
+cyl(-40, 48, 66, 4.0, 7.0, 'x', 20);
+
+// --- 6. Three long horizontal membrane housings (bleed cleanly into right/bottom edge) ---
+// Saddle chocks positioned well inside (x=14) and far right (x=98) so neither is awkwardly half-clipped
+for (const sx of [14, 110]) {
+  box(sx, 40, 9, 16, 23, 10);   // skid (23) -> bottom cylinder (33)
+  box(sx, 40, 9, 16, 55, 6);    // bottom (55) -> middle cylinder (61)
+  box(sx, 40, 9, 16, 83, 6);    // middle (83) -> top cylinder (89)
+}
+for (const mz of [44, 72, 100]) {
+  cyl(-18, 48, mz, 11, 146, 'x', 32);
+  flange(-21.2, 48, mz, 13.2, 3.2, 'x');
+  flange(128, 48, mz, 13.2, 3.2, 'x');
+}
+// Vertical inlet header + flush branches
+cyl(-30, 48, 36, 4.4, 72, 'z', 20);
+flange(-30, 48, 108, 7.0, 2.8, 'z');
+for (const mz of [44, 72, 100]) {
+  cyl(-25.8, 48, mz, 3.8, 4.6, 'x', 20);
+}
+
+s.finish('hero-equipment', 'src/assets/hero-equipment-schematic.svg', {
+  ink: '#ffffff',
+  color: false,
+  fit: true,
+  // Front-left viewer-height key light (from the copy side, slightly above midline, shining toward the right/back)
+  relief: { light: [-0.52, 0.80, 0.30], thresholds: [0.30, 0.56], depthFloor: 0.88 },
+  ikeaWeights: { outer: 3.6, inner: 2.0, outerMinTone: 0.38 },
+});

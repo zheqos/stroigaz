@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AZIMUTH, ELEVATION, WIDTH, HEIGHT, MAX_DISPLAY_WIDTH, PAD, TRACE_LIMIT } from './settings.ts';
+import { AZIMUTH, cameraAngles, WIDTH, HEIGHT, MAX_DISPLAY_WIDTH, PAD, TRACE_LIMIT } from './settings.ts';
 import { Downsample, EDGE_LAYER, OutlinePass } from './outline-pass.ts';
 import { ShadedPass, type ShadeOptions } from './shading-pass.ts';
 import { createStudio } from './studio.ts';
@@ -34,6 +34,8 @@ export class Viewer {
   /** Canvas buffer on screen, device px: the CSS size × devicePixelRatio, at most MAX_DISPLAY_WIDTH. */
   readonly display = { width: WIDTH * 2, height: HEIGHT * 2 };
   private edges?: THREE.LineSegments;
+  private partMeshes: THREE.Mesh[] = [];
+  private lastMinPartSize = -1;
   private positions: Float32Array[] = [];
   private materials = new Map<string, THREE.MeshStandardMaterial>();
   private raycaster = new THREE.Raycaster();
@@ -95,6 +97,8 @@ export class Viewer {
     (this.edges?.material as THREE.Material | undefined)?.dispose();
     this.model.clear();
     this.edges = undefined;
+    this.partMeshes = [];
+    this.lastMinPartSize = -1;
     this.materials.forEach(m => m.dispose());
     this.materials.clear();
     this.positions = [];
@@ -134,12 +138,24 @@ export class Viewer {
       }
     }
     const center = min.map((v, i) => (v + max[i]) / 2);
+    const modelDiag = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) || 1;
+    const partSizePercents: number[] = [];
     for (let index = 0; index < parts.length; index++) {
       signal.throwIfAborted();
       const part = parts[index];
+      let px0 = Infinity, py0 = Infinity, pz0 = Infinity, px1 = -Infinity, py1 = -Infinity, pz1 = -Infinity;
       for (let i = 0; i < part.positions.length; i += 3) {
-        part.positions[i] -= center[0]; part.positions[i + 1] -= center[1]; part.positions[i + 2] -= center[2];
+        const vx = part.positions[i] - center[0];
+        const vy = part.positions[i + 1] - center[1];
+        const vz = part.positions[i + 2] - center[2];
+        part.positions[i] = vx; part.positions[i + 1] = vy; part.positions[i + 2] = vz;
+        if (vx < px0) px0 = vx; if (vx > px1) px1 = vx;
+        if (vy < py0) py0 = vy; if (vy > py1) py1 = vy;
+        if (vz < pz0) pz0 = vz; if (vz > pz1) pz1 = vz;
       }
+      const partDiag = px1 >= px0 ? Math.hypot(px1 - px0, py1 - py0, pz1 - pz0) : modelDiag;
+      const sizePercent = (partDiag / modelDiag) * 100;
+      partSizePercents.push(sizePercent);
       this.positions.push(part.positions);
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
@@ -172,8 +188,10 @@ export class Viewer {
       // two ids is a silhouette even without a depth step. Sequential ids keep neighbours
       // in the assembly distinct; only parts 255 apart share one.
       mesh.userData.partId = index % 255 + 1;
+      mesh.userData.sizePercent = sizePercent;
       mesh.castShadow = mesh.receiveShadow = true;
       meshes.push(mesh);
+      this.partMeshes.push(mesh);
       // Attach immediately so aborted partial assemblies are disposed by clear().
       this.model.add(mesh);
       if (index % 30 === 0) {
@@ -196,17 +214,23 @@ export class Viewer {
     // All feature edges in one draw call, centred like the parts. Only the outline pass renders this layer.
     const edgeCount = parts.reduce((sum, part) => sum + (part.edgeAngles?.length ?? 0), 0);
     if (edgeCount) {
-      const positions = new Float32Array(edgeCount * 6), angles = new Float32Array(edgeCount * 2);
+      const positions = new Float32Array(edgeCount * 6), angles = new Float32Array(edgeCount * 2), partSizes = new Float32Array(edgeCount * 2);
       let offset = 0;
-      for (const part of parts) {
+      for (let partIndex = 0; partIndex < parts.length; partIndex++) {
+        const part = parts[partIndex];
         if (!part.edges || !part.edgeAngles) continue;
+        const sizePercent = partSizePercents[partIndex] ?? 100;
         for (let i = 0; i < part.edges.length; i++) positions[offset * 6 + i] = part.edges[i] - center[i % 3];
-        for (let i = 0; i < part.edgeAngles.length; i++) angles[(offset + i) * 2] = angles[(offset + i) * 2 + 1] = part.edgeAngles[i];
+        for (let i = 0; i < part.edgeAngles.length; i++) {
+          angles[(offset + i) * 2] = angles[(offset + i) * 2 + 1] = part.edgeAngles[i];
+          partSizes[(offset + i) * 2] = partSizes[(offset + i) * 2 + 1] = sizePercent;
+        }
         offset += part.edgeAngles.length;
       }
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       geometry.setAttribute('angle', new THREE.BufferAttribute(angles, 1));
+      geometry.setAttribute('partSize', new THREE.BufferAttribute(partSizes, 1));
       this.edges = new THREE.LineSegments(geometry);
       this.edges.name = 'feature-edges';
       this.edges.layers.set(EDGE_LAYER);
@@ -224,13 +248,14 @@ export class Viewer {
    */
   fit(preset: Preset): void {
     if (!this.positions.length) return;
-    const key = `${preset.rotation}|${preset.mirrorX}`;
+    const key = `${preset.projection}|${preset.elevation}|${preset.rotation}|${preset.mirrorX}`;
     if (this.fitted?.key !== key) {
-      const r = preset.rotation * Math.PI / 180;
+      const { elevation, rotationOffset } = cameraAngles(preset.projection, preset.elevation);
+      const r = preset.rotation * Math.PI / 180 + rotationOffset;
       this.model.rotation.z = r;
       this.model.scale.x = preset.mirrorX ? -1 : 1;
       const c = Math.cos(r), s = Math.sin(r), mirror = preset.mirrorX ? -1 : 1;
-      const sa = Math.sin(AZIMUTH), ca = Math.cos(AZIMUTH), se = Math.sin(ELEVATION), ce = Math.cos(ELEVATION);
+      const sa = Math.sin(AZIMUTH), ca = Math.cos(AZIMUTH), se = Math.sin(elevation), ce = Math.cos(elevation);
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, d0 = Infinity, d1 = -Infinity;
       // Exact projected vertex bbox, not an inflated bbox of rotated world AABBs.
       for (const p of this.positions) for (let i = 0; i < p.length; i += 3) {
@@ -291,8 +316,15 @@ export class Viewer {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
+  private applyPartFilter(minPartSize: number): void {
+    if (this.lastMinPartSize === minPartSize) return;
+    this.lastMinPartSize = minPartSize;
+    for (const mesh of this.partMeshes) mesh.visible = (mesh.userData.sizePercent ?? 100) >= minPartSize;
+    if (this.key) this.renderer.shadowMap.needsUpdate = true;
+  }
+
   private shadeOptions(preset: Preset, scale: number, transparent = false): ShadeOptions {
-    return { shading: preset.shading, normalThreshold: preset.outline.normalThreshold, background: preset.outline.background, transparent, scale, unitsPerPixel: this.unitsPerPixel };
+    return { shading: preset.shading, normalThreshold: preset.outline.normalThreshold, minPartSize: preset.outline.minPartSize, background: preset.outline.background, transparent, scale, unitsPerPixel: this.unitsPerPixel };
   }
 
   /**
@@ -314,6 +346,7 @@ export class Viewer {
    * the scale, so the screen and every export show the same picture.
    */
   render(preset: Preset, exportScale?: number): void {
+    this.applyPartFilter(preset.outline.minPartSize);
     const traced = this.mode === 'trace' && this.ready && this.trace && this.trace.phase !== 'loading' && this.trace.phase !== 'building';
     const screen = exportScale === undefined;
     // The «Фон» colour stays on screen; only the PNG goes without it.
@@ -365,6 +398,7 @@ export class Viewer {
   async startTrace(preset: Preset, scale: number, onProgress: (state: TraceState) => void,
     limit: { samples: number; seconds: number } = TRACE_LIMIT, frame: Preset = preset): Promise<TraceState> {
     if (!this.ready) throw new Error('Модель не загружена');
+    this.applyPartFilter(preset.outline.minPartSize);
     this.dropTrace();
     const id = ++this.traceId;
     // Camera and pixel size of the traced frame, then the screen view back (synchronously).

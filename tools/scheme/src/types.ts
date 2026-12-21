@@ -23,6 +23,11 @@ export interface OutlineStyle {
    * Px at 1×, 0 = off (every silhouette is silhouetteWidth).
    */
   innerWidth: number;
+  /**
+   * Hide parts smaller than this percentage of the model bounding-box diagonal (0 = show all).
+   * Strips bolts, nuts, washers and small fasteners on CAD assemblies.
+   */
+  minPartSize: number;
   lineColor: string;
   background: string;
 }
@@ -66,8 +71,14 @@ export interface ExportStyle {
   transparent: boolean;
 }
 
+/** Camera projection: `iso` — 55° / 31° isometric; `front` — horizontal straight-on (0° elevation), axis-aligned. */
+export type Projection = 'iso' | 'front';
+
 export interface Preset {
   version: 1;
+  projection: Projection;
+  /** Camera elevation angle in degrees (0 = horizontal front, 15 = 3/4 eye-level, 31 = isometric). */
+  elevation: number;
   rotation: number;
   mirrorX: boolean;
   view: ViewStyle;

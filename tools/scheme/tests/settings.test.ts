@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { exteriorMask } from '../src/exterior.ts';
-import { clampView, defaults, degrees, exportFrame, PAN_LIMIT, panBy, parsePreset, projectStep, SIMPLIFY_MAX, TESSELLATION, ZOOM, zoomAt } from '../src/settings.ts';
+import { clampView, defaults, degrees, exportFrame, PAN_LIMIT, panBy, parseNumericInput, parsePreset, projectStep, SIMPLIFY_MAX, TESSELLATION, ZOOM, zoomAt } from '../src/settings.ts';
 
 test('поворот — целые градусы с переходом через 360', () => {
   assert.equal(degrees(350 + 45), 35);
@@ -28,6 +28,34 @@ test('камера 55° / 31°, STEP Z направлена вверх на эк
   assert.equal(x, 16 * Math.sin(a) + 23 * Math.cos(a));
   assert.equal(y, (16 * Math.cos(a) - 23 * Math.sin(a)) * Math.sin(e) - 42 * Math.cos(e));
   assert.ok(projectStep(0, 0, 1, 0, false)[1] < 0);
+});
+
+test('проекция «лицом» и наклон: старые пресеты совместимы, 0°/15°/31° валидируются', () => {
+  assert.equal(defaults.projection, 'iso');
+  assert.equal(defaults.elevation, 31);
+  const { projection: _, elevation: _e, ...legacy } = structuredClone(defaults);
+  const parsedLegacy = parsePreset(legacy);
+  assert.equal(parsedLegacy.projection, 'iso');
+  assert.equal(parsedLegacy.elevation, 31);
+  const parsedFront = parsePreset({ ...legacy, projection: 'front' });
+  assert.equal(parsedFront.projection, 'front');
+  assert.equal(parsedFront.elevation, 0);
+  assert.equal(parsePreset({ ...defaults, elevation: 15 }).elevation, 15);
+  assert.throws(() => parsePreset({ ...defaults, projection: 'top' }));
+  assert.throws(() => parsePreset({ ...defaults, elevation: -5 }));
+  assert.throws(() => parsePreset({ ...defaults, elevation: 90 }));
+  // 0°: +X вправо, +Z вверх, глубина Y не смещает точку по вертикали.
+  const [x0, y0] = projectStep(16, -23, 42, 0, false, 'front', 0);
+  assert.ok(Math.abs(x0 - 16) < 1e-12);
+  assert.ok(Math.abs(y0 - -42) < 1e-12);
+  // 90°: ортогональный боковой вид (-Y вправо, +Z вверх).
+  const [x90, y90] = projectStep(16, -23, 42, 90, false, 'front', 0);
+  assert.ok(Math.abs(x90 - 23) < 1e-12);
+  assert.ok(Math.abs(y90 - -42) < 1e-12);
+  // Зеркало X при 0° отражает строго по горизонтали.
+  const [xm, ym] = projectStep(16, -23, 42, 0, true, 'front', 0);
+  assert.ok(Math.abs(xm - -16) < 1e-12);
+  assert.ok(Math.abs(ym - -42) < 1e-12);
 });
 
 test('JSON-пресет валидируется, не сливается в объекты приложения', () => {
@@ -183,4 +211,21 @@ test('блок export: «Вся модель» по умолчанию, стар
   const screen = { ...zoomed, export: { frame: 'screen' as const, transparent: true } };
   assert.equal(exportFrame(screen), screen);
   assert.equal(exportFrame(defaults), defaults);
+});
+
+test('ручной ввод чисел: запятая, единицы, «нет» и градусы для порога нормалей', () => {
+  assert.equal(parseNumericInput('90'), 90);
+  assert.equal(parseNumericInput('90°'), 90);
+  assert.equal(parseNumericInput('-15°'), -15);
+  assert.equal(parseNumericInput('1,25×'), 1.25);
+  assert.equal(parseNumericInput('2.5 px'), 2.5);
+  assert.equal(parseNumericInput('1,5%'), 1.5);
+  assert.equal(parseNumericInput('нет'), 0);
+  assert.equal(parseNumericInput(''), undefined);
+  assert.equal(parseNumericInput('abc'), undefined);
+  // Для порога нормалей можно ввести угол в градусах.
+  const angle = parseNumericInput('60°', { allowAngle: true });
+  assert.ok(angle !== undefined && Math.abs(angle - 1) < 1e-12);
+  assert.equal(parseNumericInput('0,55', { allowAngle: true }), 0.55);
+  assert.equal(parseNumericInput('200°', { allowAngle: true }), undefined);
 });

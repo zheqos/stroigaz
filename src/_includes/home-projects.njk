@@ -2,7 +2,7 @@
   <div class="home-projects-grid">
     {% for featured in featuredProjects %}
     {% for project in caseStudies %}
-    {% if project.slug == featured.slug %}
+    {% if project.slug == featured.slug and not project.hidden %}
     <a class="home-projects-item{% if featured.mobileOnly %} home-projects-item-mobile{% endif %}" href="/projects/#case-{{ project.slug }}">
       <div class="home-projects-art diagram-variant" data-linked-reveal aria-hidden="true">
         <img class="diagram-line" src="{{ project.schematic }}" alt="" width="760" height="500" loading="lazy" decoding="async">
@@ -14,5 +14,5 @@
     {% endfor %}
     {% endfor %}
   </div>
-  <a class="home-projects-all" href="/projects/">Все проекты</a>
+  <a class="home-projects-all" href="/projects/">Все проекты <span class="home-projects-arrow" aria-hidden="true">→</span></a>
 </section>

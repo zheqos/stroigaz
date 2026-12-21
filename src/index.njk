@@ -5,10 +5,10 @@ title: Стройгаз — Проектируем и производим пр�
 description: >-
   Проектируем и производим промышленное оборудование: насосные станции, системы водоподготовки, установки дозирования и металлоконструкции. Собственный конструкторский отдел и производство в Киришах с 2006 года.
 featuredProjects:
-  - { slug: sampling, name: Станции отбора проб }
   - { slug: dosing, name: Дозирование реагентов }
-  - { slug: osmosis, name: Обратный осмос }
-  - { slug: water-pumping, name: Насосные станции, mobileOnly: true }
+  - { slug: cip, name: Химическая промывка }
+  - { slug: flocculant, name: Станции флокулянта }
+  - { slug: structures, name: Опорные конструкции, mobileOnly: true }
 contactIntro: >-
   Обсудим, какое оборудование нужно вашему предприятию. Подберём материалы, разработаем конструкцию и изготовим оборудование на своём производстве.
 ---
@@ -17,9 +17,26 @@ contactIntro: >-
       <section class="intro-block" aria-labelledby="intro-title">
         <div class="intro-copy">
           <h1 id="intro-title">Проектируем и производим промышленное оборудование</h1>
-
+          <div class="intro-nav" role="navigation" aria-label="Разделы сайта">
+            <div class="intro-nav-row">
+              <a class="intro-nav-card" href="/projects/">
+                <span class="intro-nav-title">Проекты</span>
+                <span class="intro-nav-desc">Установки и узлы</span>
+              </a>
+              <a class="intro-nav-card" href="/process/">
+                <span class="intro-nav-title">Как мы работаем</span>
+                <span class="intro-nav-desc">От чертежей и сварки до испытаний</span>
+              </a>
+            </div>
+            <div class="intro-nav-row">
+              <a class="intro-nav-card" href="/about/">
+                <span class="intro-nav-title">О компании</span>
+                <span class="intro-nav-desc">Производство в Киришах с 2006 года</span>
+              </a>
+            </div>
+          </div>
         </div>
-        <img class="intro-equipment" src="/assets/hero-equipment-schematic.svg" alt="Упрощённая схема технологического узла с ёмкостями, насосами и трубопроводами на общей раме" width="760" height="500" decoding="async">
+        <img class="intro-equipment" src="/assets/hero-equipment-schematic.svg" alt="Абстрактная схема технологического узла с ёмкостями, мембранным блоком, рамой обвязки и насосами" width="760" height="500" decoding="async">
       </section>
     </div>
     <div class="ids__wrapper">
@@ -30,11 +47,11 @@ contactIntro: >-
       </div>
       <div class="ids__space S" aria-hidden="true"></div>
       {% include "home-projects.njk" %}
-      <div class="ids__space L" aria-hidden="true"></div>
+      <div class="ids__space XL" aria-hidden="true"></div>
       {% include "clients.njk" %}
-      <div class="ids__space L" aria-hidden="true"></div>
+      <div class="ids__space XL" aria-hidden="true"></div>
       {% include "home-services.njk" %}
-      <div class="ids__space L" aria-hidden="true"></div>
+      <div class="ids__space XL" aria-hidden="true"></div>
       {% include "project-contact.njk" %}
       <div class="ids__space XL page-end-space" aria-hidden="true"></div>
     </div>

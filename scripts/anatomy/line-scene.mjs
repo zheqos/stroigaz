@@ -116,19 +116,110 @@ export function scene(bounds,label,options={}){
     }
    }
    const paths=[],seen=new Set();
-  const lighting=options.relief?makeContourLighting(edges,surfaces,toward,at):null;
-  const relief=(a,b,weight)=>lighting?lighting.style(a,b):`stroke-width="${weight}"`;
+  const lighting=options.relief?makeContourLighting(edges,surfaces,toward,at,typeof options.relief==='object'?options.relief:{}):null;
+  let ikeaLookup=null;
+  if(options.ikeaWeights){
+   // High-res 2x occupancy grid so thin frame beams are never bridged when probing exterior silhouette.
+   const S=2,W=760*S,H=500*S,occ=new Uint8Array(W*H);
+   const triFill=(p0,p1,p2)=>{
+    const x0=p0[0]*S,y0=p0[1]*S,x1=p1[0]*S,y1=p1[1]*S,x2=p2[0]*S,y2=p2[1]*S;
+    const minX=Math.max(0,Math.floor(Math.min(x0,x1,x2))),maxX=Math.min(W-1,Math.ceil(Math.max(x0,x1,x2)));
+    const minY=Math.max(0,Math.floor(Math.min(y0,y1,y2))),maxY=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));
+    const area=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);
+    if(Math.abs(area)<1e-6)return;
+    const inv=1/area;
+    for(let y=minY;y<=maxY;y++){
+     for(let x=minX;x<=maxX;x++){
+      const px=x+.5,py=y+.5;
+      const w0=((x1-px)*(y2-py)-(x2-px)*(y1-py))*inv;
+      const w1=((x2-px)*(y0-py)-(x0-px)*(y2-py))*inv;
+      const w2=1-w0-w1;
+      if(w0>=-1e-4&&w1>=-1e-4&&w2>=-1e-4)occ[y*W+x]=1;
+     }
+    }
+   };
+   for(const {pts} of surfaces){
+    if(pts.length<3)continue;
+    const sPts=pts.map(at);
+    for(let i=1;i<pts.length-1;i++)triFill(sPts[0],sPts[i],sPts[i+1]);
+   }
+   // Flood-fill exterior background connected to the frame border.
+   const outside=new Uint8Array(W*H),queue=new Int32Array(W*H);
+   let head=0,tail=0;
+   const push=(x,y)=>{const idx=y*W+x;if(!occ[idx]&&!outside[idx]){outside[idx]=1;queue[tail++]=idx;}};
+   for(let x=0;x<W;x++){push(x,0);push(x,H-1);}
+   for(let y=0;y<H;y++){push(0,y);push(W-1,y);}
+   while(head<tail){
+    const idx=queue[head++],x=idx%W,y=(idx/W)|0;
+    if(x>0)push(x-1,y);if(x<W-1)push(x+1,y);
+    if(y>0)push(x,y-1);if(y<H-1)push(x,y+1);
+   }
+   const isOut=(x,y)=>{
+    const ix=Math.round(x*S),iy=Math.round(y*S);
+    if(ix<0||ix>=W||iy<0||iy>=H)return true;
+    return outside[iy*W+ix]===1;
+   };
+   const cfg=typeof options.ikeaWeights==='object'?options.ikeaWeights:{};
+   const wOuter=cfg.outer??3.3,wInner=cfg.inner??1.35;
+   // Classify each visible segment cleanly: strictly 2 weights (bold outer silhouette vs clean uniform inner lines).
+   // Sample slightly off the segment normal (0.95px — narrower than the thinnest beam) so beams never get false-outer breaks.
+   ikeaLookup=(sp,nx,ny)=>{
+    const r=.95;
+    return (isOut(sp[0]+nx*r,sp[1]+ny*r)||isOut(sp[0]-nx*r,sp[1]-ny*r))?wOuter:wInner;
+   };
+  }
+  const outerMinTone=typeof options.ikeaWeights==='object'?(options.ikeaWeights.outerMinTone??0):0;
+  const wOuterCfg=typeof options.ikeaWeights==='object'?(options.ikeaWeights.outer??3.3):3.3;
+  const emitMeta=typeof options.relief==='object'&&Boolean(options.relief.emitMeta);
+  const relief=(a,b,weight,overrideWidth)=>{
+   if(lighting){
+    const isOuter=overrideWidth!==undefined&&overrideWidth>=wOuterCfg-.05;
+    const base=lighting.style(a,b,isOuter?outerMinTone:0);
+    const sized=overrideWidth!==undefined?base.replace(/stroke-width="[^"]+"/,`stroke-width="${overrideWidth}"`):base;
+    return isOuter&&emitMeta?`${sized} data-o="1"`:sized;
+   }
+   return `stroke-width="${overrideWidth??weight}"`;
+  };
   for(const {a,b,weight} of edges){
    const id=[a.join(','),b.join(',')].sort().join('|');if(seen.has(id))continue;seen.add(id);
-   const sa=at(a),sb=at(b),steps=Math.max(2,Math.ceil(Math.hypot(sb[0]-sa[0],sb[1]-sa[1])/.65));
+   const sa=at(a),sb=at(b),segLen=Math.hypot(sb[0]-sa[0],sb[1]-sa[1]),steps=Math.max(2,Math.ceil(segLen/.65));
+   const nx=segLen>1e-6?-(sb[1]-sa[1])/segLen:0,ny=segLen>1e-6?(sb[0]-sa[0])/segLen:0;
    let run=[];
-   const flush=()=>{if(run.length>1)paths.push(`<path d="M${[run[0],run[run.length-1]].map(p=>p.map(v=>v.toFixed(2)).join(',')).join('L')}" ${relief(a,b,weight)}/>`);run=[];};
+   const emitRun=(pts,w)=>{
+    if(pts.length<2)return;
+    const p0=pts[0],p1=pts[pts.length-1];
+    if(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])<1.0)return;
+    const attrs=relief(a,b,weight,w);
+    const d=`M${[p0,p1].map(p=>p.map(v=>v.toFixed(2)).join(',')).join('L')}`;
+    paths.push({d,attrs,w:w??weight});
+   };
+   const flush=()=>{
+    if(run.length>1){
+     if(!ikeaLookup){
+      emitRun(run,undefined);
+     }else{
+      // Smooth per-sample classification (majority in 5-sample window) to prevent 1-2px corner glitches.
+      const raw=run.map(pt=>ikeaLookup(pt,nx,ny));
+      const smoothed=raw.map((_,i)=>{
+       let outVotes=0,cnt=0;
+       for(let k=Math.max(0,i-2);k<=Math.min(raw.length-1,i+2);k++){if(raw[k]===raw[0]||true){cnt++;if(raw[k]>(options.ikeaWeights.inner??1.35)+.1)outVotes++;}}
+       return outVotes*2>=cnt?(options.ikeaWeights.outer??3.3):(options.ikeaWeights.inner??1.35);
+      });
+      let start=0;
+      for(let i=1;i<=smoothed.length;i++){
+       if(i===smoothed.length||smoothed[i]!==smoothed[start]){
+        emitRun(run.slice(start,Math.min(run.length,i+1)),smoothed[start]);
+        start=i;
+       }
+      }
+     }
+    }
+    run=[];
+   };
    let previousVisible=null,previousT=0;
    for(let i=0;i<=steps;i++){
     const t=i/steps,p=add(a,mul(sub(b,a),t)),visible=!blocked(p);
     if(options.relief && previousVisible!==null && visible!==previousVisible){
-     // Locate the actual silhouette intersection, rather than stopping at
-     // the last coarse sample and leaving a short gap at a joint.
      let lo=previousT,hi=t;
      for(let j=0;j<9;j++){
       const mid=(lo+hi)/2;
@@ -142,8 +233,11 @@ export function scene(bounds,label,options={}){
    }
    flush();
   }
-  for(const {p,r} of dots)if(!blocked(p)){const [cx,cy]=at(p);paths.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#383e43" stroke="none"/>`);}
-  const body=`${lighting?lighting.definitions():''}<g fill="none" stroke="#383e43" stroke-linejoin="round" stroke-linecap="round">${paths.join('')}</g>`;
+  // Draw thinner inner lines first and bold outer silhouette on top so joints stay crisp.
+  if(ikeaLookup)paths.sort((p1,p2)=>p1.w-p2.w);
+  const pathStrings=paths.map(p=>`<path d="${p.d}" ${p.attrs}/>`);
+  for(const {p,r} of dots)if(!blocked(p)){const [cx,cy]=at(p);pathStrings.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#383e43" stroke="none"/>`);}
+  const body=`${lighting?lighting.definitions():''}<g fill="none" stroke="#383e43" stroke-linejoin="round" stroke-linecap="round">${pathStrings.join('')}</g>`;
    let svg=k.figureSvg({width:760,height:500,label,body,standalone:'light'});svg=svg.replace('</style>',LINE_STYLE+'</style>');
    if(fixedCanvas)svg=svg.replace('<svg','<svg data-frame="canvas"');
   const destination=outputPath || `src/assets/technologies/${slug}-schematic.svg`;

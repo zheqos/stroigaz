@@ -1,5 +1,5 @@
 import { Viewer } from './viewer.ts';
-import { baseName, clampView, creaseAngle, defaults, degrees, exportFrame, IMPORT_TIMEOUT_MS, isStep, MAX_FILE_BYTES, meshFormat, panBy, parsePreset, TESSELLATION, TOO_LARGE, TRACE_LIMIT, ZOOM, zoomAt } from './settings.ts';
+import { baseName, clampView, creaseAngle, defaults, degrees, ELEVATION_DEG, ELEVATION_MAX, exportFrame, IKEA_OUTLINE, IMPORT_TIMEOUT_MS, isStep, MAX_FILE_BYTES, meshFormat, MIN_PART_MAX, panBy, parseNumericInput, parsePreset, SIMPLIFY_MAX, TESSELLATION, TOO_LARGE, TRACE_LIMIT, ZOOM, zoomAt } from './settings.ts';
 import type { TraceState } from './viewer.ts';
 import type { ImportMetrics, MemoryPerformance, Preset, ViewStyle, WorkerMessage } from './types.ts';
 
@@ -66,13 +66,27 @@ function notice(text: string): void {
   setTimeout(() => { el('notice').hidden = true; }, 5000);
 }
 function setState(value: string): void { state = value; document.body.dataset.state = value; }
+function setOutput(id: string, text: string): void {
+  const node = el(id);
+  if (!node.classList.contains('is-editing')) node.textContent = text;
+}
 function syncControls(): void {
+  el('proj-iso').setAttribute('aria-pressed', String(preset.projection === 'iso' && preset.elevation === ELEVATION_DEG));
+  el('proj-three-quarter').setAttribute('aria-pressed', String(preset.projection === 'iso' && preset.elevation === 15));
+  el('proj-front').setAttribute('aria-pressed', String(preset.projection === 'front' && preset.elevation === 0));
+  el('projection-label').textContent = preset.projection === 'front' && preset.elevation === 0
+    ? 'лицом'
+    : preset.projection === 'iso' && preset.elevation === ELEVATION_DEG
+      ? 'изометрия'
+      : `наклон ${preset.elevation}°`;
   input('rotation').value = String(preset.rotation);
-  el('rotation-value').textContent = `${preset.rotation}°`;
+  setOutput('rotation-value', `${preset.rotation}°`);
+  input('elevation').value = String(preset.elevation);
+  setOutput('elevation-value', `${preset.elevation}°`);
   input('mirror').checked = preset.mirrorX;
   // Logarithmic slider: equal steps for 0.5→1 and 3→6.
   input('zoom').value = String(Math.log2(preset.view.zoom));
-  el('zoom-value').textContent = `${preset.view.zoom.toFixed(2)}×`;
+  setOutput('zoom-value', `${preset.view.zoom.toFixed(2)}×`);
   const controls: [string, number, string][] = [
     ['depth', preset.outline.depthThreshold, preset.outline.depthThreshold.toFixed(4)],
     ['normal', preset.outline.normalThreshold, `${preset.outline.normalThreshold.toFixed(2)} · ${Math.round(creaseAngle(preset.outline.normalThreshold))}°`],
@@ -81,10 +95,11 @@ function syncControls(): void {
     ['gap', preset.outline.haloGap, preset.outline.haloGap ? `${preset.outline.haloGap.toFixed(2)} px` : 'нет'],
     ['simplify', preset.outline.simplify, preset.outline.simplify ? `${preset.outline.simplify.toFixed(2)} px` : 'нет'],
     ['inner-width', preset.outline.innerWidth, preset.outline.innerWidth ? `${preset.outline.innerWidth.toFixed(2)} px` : 'как силуэт'],
+    ['min-part', preset.outline.minPartSize, preset.outline.minPartSize ? `${preset.outline.minPartSize.toFixed(1)}%` : 'нет'],
     ['occlusion', preset.shading.occlusion, preset.shading.occlusion ? preset.shading.occlusion.toFixed(2) : 'нет'],
     ['occlusion-radius', preset.shading.occlusionRadius, `${preset.shading.occlusionRadius} px`],
   ];
-  for (const [id, value, label] of controls) { input(id).value = String(value); el(`${id}-value`).textContent = label; }
+  for (const [id, value, label] of controls) { input(id).value = String(value); setOutput(`${id}-value`, label); }
   input('ink').value = preset.outline.lineColor;
   input('paper').value = preset.outline.background;
   input('model-edges').checked = preset.shading.edges;
@@ -297,15 +312,126 @@ async function openModel(nextFile: File): Promise<void> {
 }
 
 function rotate(value: number): void { untrace(); preset.rotation = degrees(value); syncControls(); viewer.fit(preset); render(); }
+function setCamera(projection: Preset['projection'], elevation: number): void {
+  const next = Math.max(0, Math.min(ELEVATION_MAX, Math.round(elevation)));
+  if (preset.projection === projection && preset.elevation === next) return;
+  untrace(); preset.projection = projection; preset.elevation = next; syncControls(); viewer.fit(preset); render();
+}
+el('proj-iso').onclick = () => setCamera('iso', ELEVATION_DEG);
+el('proj-three-quarter').onclick = () => setCamera('iso', 15);
+el('proj-front').onclick = () => setCamera('front', 0);
 input('rotation').oninput = () => rotate(Number(input('rotation').value));
+input('elevation').oninput = () => setCamera(preset.projection, Number(input('elevation').value));
 input('mirror').onchange = () => { untrace(); preset.mirrorX = input('mirror').checked; viewer.fit(preset); render(); };
 el('rotate-45').onclick = () => rotate(preset.rotation + 45);
-for (const [id, key] of [['depth', 'depthThreshold'], ['normal', 'normalThreshold'], ['silhouette', 'silhouetteWidth'], ['edge-width', 'edgeWidth'], ['gap', 'haloGap'], ['simplify', 'simplify'], ['inner-width', 'innerWidth']] as const) {
-  // The crease threshold also filters the edges over the model.
-  input(id).oninput = () => { if (key === 'normalThreshold') untrace(); preset.outline[key] = Number(input(id).value); syncControls(); render(); };
+el('rotate-90').onclick = () => rotate(preset.rotation + 90);
+for (const [id, key] of [['depth', 'depthThreshold'], ['normal', 'normalThreshold'], ['silhouette', 'silhouetteWidth'], ['edge-width', 'edgeWidth'], ['gap', 'haloGap'], ['simplify', 'simplify'], ['inner-width', 'innerWidth'], ['min-part', 'minPartSize']] as const) {
+  // The crease threshold and part filter also affect the shaded / traced model.
+  input(id).oninput = () => { if (key === 'normalThreshold' || key === 'minPartSize') untrace(); preset.outline[key] = Number(input(id).value); syncControls(); render(); };
 }
+el('ikea-style').onclick = () => {
+  untrace();
+  preset.outline = { ...IKEA_OUTLINE };
+  syncControls();
+  render();
+};
 for (const [id, key] of [['occlusion', 'occlusion'], ['occlusion-radius', 'occlusionRadius']] as const) {
   input(id).oninput = () => { untrace(); preset.shading[key] = Number(input(id).value); syncControls(); render(); };
+}
+
+// Click-to-edit numeric outputs: keeps the compact layout while allowing exact manual entry.
+interface EditableOutput {
+  id: string;
+  get: () => number;
+  format: (n: number) => string;
+  apply: (n: number) => void;
+  min?: number;
+  max?: number;
+  step: number;
+  digits: number;
+  allowAngle?: boolean;
+  hint?: string;
+}
+const clampVal = (n: number, min?: number, max?: number) => {
+  if (min !== undefined && n < min) n = min;
+  if (max !== undefined && n > max) n = max;
+  return n;
+};
+const roundDigits = (n: number, digits: number) => Math.round(n * 10 ** digits) / 10 ** digits || 0;
+const editableOutputs: EditableOutput[] = [
+  { id: 'rotation', get: () => preset.rotation, format: n => String(n), apply: n => rotate(n), step: 1, digits: 0 },
+  { id: 'elevation', get: () => preset.elevation, format: n => String(n), apply: n => setCamera(preset.projection, n), min: 0, max: ELEVATION_MAX, step: 1, digits: 0 },
+  { id: 'zoom', get: () => preset.view.zoom, format: n => n.toFixed(2), apply: n => setView(zoomAt(preset.view, n)), min: ZOOM.min, max: ZOOM.max, step: ZOOM.step, digits: 3 },
+  { id: 'occlusion', get: () => preset.shading.occlusion, format: n => n.toFixed(2), apply: n => { untrace(); preset.shading.occlusion = n; syncControls(); render(); }, min: 0, max: 2, step: 0.05, digits: 2 },
+  { id: 'occlusion-radius', get: () => preset.shading.occlusionRadius, format: n => String(n), apply: n => { untrace(); preset.shading.occlusionRadius = Math.round(n); syncControls(); render(); }, min: 2, max: 40, step: 1, digits: 0 },
+  { id: 'depth', get: () => preset.outline.depthThreshold, format: n => n.toFixed(4), apply: n => { preset.outline.depthThreshold = n; syncControls(); render(); }, min: 0.0001, max: 0.03, step: 0.0001, digits: 4 },
+  { id: 'normal', get: () => preset.outline.normalThreshold, format: n => n.toFixed(2), apply: n => { untrace(); preset.outline.normalThreshold = n; syncControls(); render(); }, min: 0.02, max: 1.5, step: 0.01, digits: 3, allowAngle: true, hint: 'Кликните, чтобы ввести порог (0.02–1.5) или угол в градусах (например, 45°)' },
+  { id: 'silhouette', get: () => preset.outline.silhouetteWidth, format: n => n.toFixed(2), apply: n => { preset.outline.silhouetteWidth = n; syncControls(); render(); }, min: 0.25, max: 6, step: 0.05, digits: 2 },
+  { id: 'edge-width', get: () => preset.outline.edgeWidth, format: n => n.toFixed(2), apply: n => { preset.outline.edgeWidth = n; syncControls(); render(); }, min: 0.25, max: 3, step: 0.05, digits: 2 },
+  { id: 'inner-width', get: () => preset.outline.innerWidth, format: n => n.toFixed(2), apply: n => { preset.outline.innerWidth = n; syncControls(); render(); }, min: 0, max: 6, step: 0.05, digits: 2 },
+  { id: 'gap', get: () => preset.outline.haloGap, format: n => n.toFixed(2), apply: n => { preset.outline.haloGap = n; syncControls(); render(); }, min: 0, max: 3, step: 0.25, digits: 2 },
+  { id: 'simplify', get: () => preset.outline.simplify, format: n => n.toFixed(2), apply: n => { preset.outline.simplify = n; syncControls(); render(); }, min: 0, max: SIMPLIFY_MAX, step: 0.25, digits: 2 },
+  { id: 'min-part', get: () => preset.outline.minPartSize, format: n => n.toFixed(1), apply: n => { untrace(); preset.outline.minPartSize = n; syncControls(); render(); }, min: 0, max: MIN_PART_MAX, step: 0.2, digits: 1 },
+];
+for (const field of editableOutputs) {
+  const output = el(`${field.id}-value`);
+  output.classList.add('scheme-editable-value');
+  output.tabIndex = 0;
+  output.title = field.hint ?? 'Кликните, чтобы ввести число вручную';
+  const beginEdit = () => {
+    if (output.classList.contains('is-editing')) return;
+    const initial = field.get();
+    const ghost = document.createElement('span');
+    ghost.className = 'scheme-edit-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.textContent = output.textContent ?? '';
+    output.classList.add('is-editing');
+    const editor = document.createElement('input');
+    editor.type = 'text';
+    editor.inputMode = 'decimal';
+    editor.className = 'scheme-inline-input';
+    editor.value = field.format(initial);
+    editor.setAttribute('aria-label', document.querySelector(`label[for="${field.id}"]`)?.textContent ?? field.id);
+    output.replaceChildren(ghost, editor);
+    editor.focus();
+    editor.select();
+    let finished = false;
+    const finish = (commit: boolean) => {
+      if (finished) return;
+      finished = true;
+      output.classList.remove('is-editing');
+      if (commit) {
+        const parsed = parseNumericInput(editor.value, { allowAngle: field.allowAngle });
+        if (parsed !== undefined) {
+          const next = roundDigits(clampVal(parsed, field.min, field.max), field.digits);
+          if (next !== field.get()) field.apply(next);
+        }
+      } else if (field.get() !== initial) {
+        field.apply(initial);
+      }
+      syncControls();
+    };
+    editor.onkeydown = e => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); finish(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); output.focus(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        e.stopPropagation();
+        const base = parseNumericInput(editor.value, { allowAngle: field.allowAngle }) ?? field.get();
+        const delta = (e.key === 'ArrowUp' ? 1 : -1) * field.step * (e.shiftKey ? 10 : 1);
+        const next = roundDigits(clampVal(base + delta, field.min, field.max), field.digits);
+        field.apply(next);
+        editor.value = field.format(field.get());
+        editor.select();
+      }
+    };
+    editor.onblur = () => finish(true);
+  };
+  output.addEventListener('click', beginEdit);
+  output.addEventListener('keydown', e => {
+    if (e.target !== output) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); beginEdit(); }
+  });
 }
 input('model-edges').onchange = () => { untrace(); preset.shading.edges = input('model-edges').checked; render(); };
 input('ink').oninput = () => { preset.outline.lineColor = input('ink').value; render(); };
