@@ -57,7 +57,7 @@ permalink: /about/
         </a>
         <figcaption class="document-row-caption">
           <h3>{{ document.title }}</h3>
-          <p class="document-tu">{{ document.model }}{% if document.shortReg %} · {{ document.shortReg }}{% endif %} · {{ document.regNumber }} · ТУ&nbsp;{{ document.tu }}</p>
+          <p class="document-tu">{{ document.model }}{% if document.shortReg %} · {{ document.shortReg }}{% endif %} · {{ document.regNumber }} · <span class="document-tu-code">ТУ&nbsp;{{ document.tu }}</span></p>
         </figcaption>
       </figure>
       {% endfor %}

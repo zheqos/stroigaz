@@ -269,6 +269,98 @@ document.querySelectorAll('ids-gallery.case-study-gallery').forEach((gallery) =>
   layout();
 });
 
+function registerPswpDownloadButton(pswp) {
+  pswp.ui.registerElement({
+    name: 'download-button',
+    order: 8,
+    isButton: true,
+    tagName: 'a',
+    html: {
+      isCustomSVG: true,
+      inner: '<path d="M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z" id="pswp__icn-download"/>',
+      outlineID: 'pswp__icn-download',
+    },
+    onInit: (el, instance) => {
+      el.setAttribute('download', '');
+      el.setAttribute('rel', 'noopener');
+      el.setAttribute('title', 'Скачать');
+      el.setAttribute('aria-label', 'Скачать');
+
+      const syncHref = () => {
+        const src = instance.currSlide?.data?.src;
+        if (src) el.href = src;
+      };
+      instance.on('change', syncHref);
+      syncHref();
+    },
+  });
+}
+
+function registerPswpThumbStrip(pswp, items) {
+  pswp.element?.classList.add('pswp--has-thumbs');
+
+  pswp.ui.registerElement({
+    name: 'thumbs',
+    order: 9,
+    isButton: false,
+    appendTo: 'root',
+    onInit: (el, instance) => {
+      el.className = 'pswp__thumbs';
+      el.setAttribute('role', 'tablist');
+      el.setAttribute('aria-label', 'Все фотографии');
+      const track = document.createElement('div');
+      track.className = 'pswp__thumbs-track';
+      // Prevent PhotoSwipe swipe/drag gestures from swallowing thumbnail clicks and scroll.
+      track.addEventListener('pointerdown', (event) => event.stopPropagation());
+      track.addEventListener('mousedown', (event) => event.stopPropagation());
+      el.appendChild(track);
+
+      let ready = false;
+      let pending = null;
+      instance.on('openingAnimationEnd', () => {
+        ready = true;
+        if (pending !== null) {
+          const target = pending;
+          pending = null;
+          instance.goTo(target);
+        }
+      });
+
+      const buttons = items.map((item, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pswp__thumb';
+        button.setAttribute('aria-label', `Фото ${index + 1} из ${items.length}`);
+        const thumb = document.createElement('img');
+        thumb.src = item.src;
+        thumb.alt = item.alt || '';
+        thumb.decoding = 'async';
+        button.appendChild(thumb);
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (ready) instance.goTo(index);
+          else pending = index;
+        });
+        track.appendChild(button);
+        return button;
+      });
+
+      const sync = () => {
+        const current = instance.currIndex;
+        buttons.forEach((button, index) => {
+          const active = index === current;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-current', active ? 'true' : 'false');
+          if (active) button.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        });
+      };
+
+      instance.on('change', sync);
+      sync();
+    },
+  });
+}
+
 // Add a native top-bar download button to every PhotoSwipe gallery, and a thumbnail strip when there are multiple images.
 document.querySelectorAll('ids-gallery').forEach((gallery) => {
   const lightbox = gallery.lightbox;
@@ -288,108 +380,119 @@ document.querySelectorAll('ids-gallery').forEach((gallery) => {
 
   lightbox.on('uiRegister', () => {
     const pswp = lightbox.pswp;
-
-    pswp.ui.registerElement({
-      name: 'download-button',
-      order: 8,
-      isButton: true,
-      tagName: 'a',
-      html: {
-        isCustomSVG: true,
-        inner: '<path d="M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z" id="pswp__icn-download"/>',
-        outlineID: 'pswp__icn-download',
-      },
-      onInit: (el, instance) => {
-        el.setAttribute('download', '');
-        el.setAttribute('rel', 'noopener');
-        el.setAttribute('title', 'Скачать');
-        el.setAttribute('aria-label', 'Скачать');
-
-        const syncHref = () => {
-          const src = instance.currSlide?.data?.src;
-          if (src) el.href = src;
-        };
-        instance.on('change', syncHref);
-        syncHref();
-      },
-    });
+    registerPswpDownloadButton(pswp);
 
     if (!hasMultiple) return;
-    pswp.element?.classList.add('pswp--has-thumbs');
-
-    pswp.ui.registerElement({
-      name: 'thumbs',
-      order: 9,
-      isButton: false,
-      appendTo: 'root',
-      onInit: (el, instance) => {
-        el.className = 'pswp__thumbs';
-        el.setAttribute('role', 'tablist');
-        el.setAttribute('aria-label', 'Все фотографии');
-        const track = document.createElement('div');
-        track.className = 'pswp__thumbs-track';
-        // Prevent PhotoSwipe swipe/drag gestures from swallowing thumbnail clicks and scroll.
-        track.addEventListener('pointerdown', (event) => event.stopPropagation());
-        track.addEventListener('mousedown', (event) => event.stopPropagation());
-        el.appendChild(track);
-
-        let ready = false;
-        let pending = null;
-        instance.on('openingAnimationEnd', () => {
-          ready = true;
-          if (pending !== null) {
-            const target = pending;
-            pending = null;
-            instance.goTo(target);
-          }
-        });
-
-        const buttons = links.map((link, index) => {
-          const img = link.querySelector('img');
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'pswp__thumb';
-          button.setAttribute('aria-label', `Фото ${index + 1} из ${links.length}`);
-          const thumb = document.createElement('img');
-          thumb.src = img?.currentSrc || img?.getAttribute('src') || link.href;
-          thumb.alt = img?.alt || '';
-          thumb.decoding = 'async';
-          button.appendChild(thumb);
-          button.addEventListener('click', (event) => {
-            event.stopPropagation();
-            if (ready) instance.goTo(index);
-            else pending = index;
-          });
-          track.appendChild(button);
-          return button;
-        });
-
-        const sync = () => {
-          const current = instance.currIndex;
-          buttons.forEach((button, index) => {
-            const active = index === current;
-            button.classList.toggle('is-active', active);
-            button.setAttribute('aria-current', active ? 'true' : 'false');
-            if (active) button.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-          });
-        };
-
-        instance.on('change', sync);
-        sync();
-      },
+    const thumbItems = links.map((link) => {
+      const img = link.querySelector('img');
+      return {
+        src: img?.currentSrc || img?.getAttribute('src') || link.href,
+        alt: img?.alt || '',
+      };
     });
+    registerPswpThumbStrip(pswp, thumbItems);
   });
 });
+
+// Open equipment declarations right in PhotoSwipe on /projects/ without leaving the page.
+const projectDocsContainer = document.querySelector('[data-project-documents]');
+if (projectDocsContainer && typeof PhotoSwipe !== 'undefined') {
+  const allDocsUrl = projectDocsContainer.dataset.allDocsUrl || '/about/#company-documents-title';
+  const docFigures = [...projectDocsContainer.querySelectorAll('figure[data-document-slug]')];
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-project-doc]');
+    if (!link) return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const clickedSlug = link.dataset.projectDoc;
+    const docTu = link.dataset.docTu;
+    const matching = docFigures.filter((fig) => (docTu ? fig.dataset.docTu === docTu : fig.dataset.documentSlug === clickedSlug));
+    if (!matching.length) return;
+
+    event.preventDefault();
+    const startIndex = Math.max(0, matching.findIndex((fig) => fig.dataset.documentSlug === clickedSlug));
+    const slides = matching.map((fig) => {
+      const a = fig.querySelector('a');
+      return {
+        src: a.href,
+        width: Number(a.dataset.pswpWidth) || 1600,
+        height: Number(a.dataset.pswpHeight) || 2262,
+        alt: a.dataset.alt || '',
+        captionEl: fig.querySelector('figcaption'),
+      };
+    });
+    const hasMultiple = slides.length >= 2;
+
+    const pswp = new PhotoSwipe({
+      dataSource: slides,
+      index: startIndex,
+      paddingFn: (viewportSize) => ({
+        top: 64,
+        bottom: hasMultiple ? 176 : 116,
+        left: viewportSize.x < 768 ? 12 : 100,
+        right: viewportSize.x < 768 ? 12 : 100,
+      }),
+      initialZoomLevel: (z) => {
+        const fit = Math.min(z.panAreaSize.x / z.elementSize.x, z.panAreaSize.y / z.elementSize.y);
+        return Math.min(fit, 3.2);
+      },
+      secondaryZoomLevel: (z) => Math.max(z.initial * 1.5, 1.5),
+      maxZoomLevel: (z) => Math.max(z.initial * 2.5, 4),
+    });
+
+    pswp.on('uiRegister', () => {
+      pswp.ui.registerElement({
+        name: 'all-docs',
+        order: 7,
+        isButton: false,
+        tagName: 'a',
+        className: 'pswp__all-docs',
+        html: 'Все документы →',
+        onInit: (el) => {
+          el.href = allDocsUrl;
+          el.addEventListener('click', (e) => e.stopPropagation());
+        },
+      });
+
+      registerPswpDownloadButton(pswp);
+
+      pswp.ui.registerElement({
+        name: 'caption',
+        appendTo: 'root',
+        onInit: (el, instance) => {
+          const syncCaption = () => {
+            const caption = instance.currSlide?.data?.captionEl?.cloneNode(true);
+            el.innerHTML = '';
+            if (caption) el.appendChild(caption);
+          };
+          instance.on('change', syncCaption);
+          syncCaption();
+        },
+      });
+
+      if (hasMultiple) {
+        registerPswpThumbStrip(pswp, slides);
+      }
+    });
+
+    pswp.on('destroy', () => {
+      link.focus({ preventScroll: true });
+    });
+
+    pswp.init();
+  });
+}
 
 // Open a specific declaration in PhotoSwipe when arriving at /about/#document-<slug>.
 document.querySelectorAll('ids-gallery[data-documents-gallery]').forEach((gallery) => {
   const lightbox = gallery.lightbox;
   if (!lightbox) return;
 
-  // Reserve extra bottom space for the 3-line caption and thumbnail strip.
+  // Reserve extra bottom space for the 2-line caption and thumbnail strip.
   lightbox.options.paddingFn = (viewportSize) => ({
-    top: 24,
-    bottom: 188,
+    top: 64,
+    bottom: 176,
     left: viewportSize.x < 768 ? 12 : 100,
     right: viewportSize.x < 768 ? 12 : 100,
   });
