@@ -1288,12 +1288,12 @@ header a:focus-visible {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   transition: color var(--ids__duration-base) var(--ids__easing-base);
 }
 
 .document-row-tu {
   text-align: right;
+  white-space: nowrap;
 }
 
 .document-row-link:is(:hover, :focus-visible) .document-row-title,
@@ -2647,7 +2647,7 @@ ids-gallery.case-study-gallery {
 
 .contract-operation {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 0.58fr) minmax(0, 1.42fr);
+  grid-template-columns: 2.8rem minmax(0, 0.58fr) minmax(0, 1.42fr);
   align-items: start;
   gap: 0.4rem var(--ids__gap-l);
   margin: 0;
