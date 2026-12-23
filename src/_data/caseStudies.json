@@ -2,6 +2,7 @@
   {
     "slug": "dosing",
     "title": "Установки дозирования химических реагентов",
+    "documentSlugs": ["dosing"],
     "description": "Собираем дозирующие насосы, трубопроводы, арматуру и шкаф управления на общей раме. Установка подаёт химические реагенты в заданной дозировке.",
     "slide": 19,
     "design": "/assets/cases/dosing-design.webp",
@@ -28,6 +29,7 @@
   {
     "slug": "cip",
     "title": "Установки химической промывки",
+    "documentSlugs": ["chemical-cleaning"],
     "description": "Рассчитываем установку и подбираем материалы под условия промывки. Насосы, ёмкости и трубопроводы собираем в единый узел.",
     "slide": 16,
     "design": "/assets/cases/cip-design.webp",
@@ -54,6 +56,7 @@
   {
     "slug": "flocculant",
     "title": "Станции приготовления и дозирования флокулянта",
+    "documentSlugs": ["dosing"],
     "description": "Собираем полимерные станции: они автоматически растворяют сухой или гранулированный флокулянт и дозируют рабочий раствор в системы очистки воды и обезвоживания осадка.",
     "design": "/assets/cases/flocculant-gallery-1.webp",
     "photo": "/assets/cases/flocculant-gallery-1.webp",
@@ -149,6 +152,7 @@
   {
     "slug": "sampling",
     "title": "Станции отбора проб высокого давления",
+    "documentSlugs": ["sampling"],
     "description": "Подбираем материалы для работы под высоким давлением и в агрессивных средах. Для соединения труб используем обжимные фитинги.",
     "slide": 13,
     "design": "/assets/cases/sampling-design.webp",
@@ -187,6 +191,7 @@
   {
     "slug": "vacuum",
     "title": "Установка вакуумирования активного ила",
+    "documentSlugs": ["vacuum"],
     "description": "Собираем установку из башни вакуумирования и автономной блочно-модульной насосной станции. Установка удаляет воздух из активного ила — это улучшает работу вторичных отстойников.",
     "slide": 18,
     "design": "/assets/cases/vacuum-design.webp",
@@ -213,6 +218,7 @@
   {
     "slug": "decarbonization",
     "title": "Блоки декарбонизации",
+    "documentSlugs": ["decarbonators"],
     "description": "Делаем блоки, которые удаляют из воды свободный диоксид углерода. Это защищает системы водоснабжения и оборудование от углекислотной коррозии.",
     "design": "/assets/cases/decarbonization-gallery-1.webp",
     "photo": "/assets/cases/decarbonization-gallery-1.webp",
@@ -238,6 +244,7 @@
   {
     "slug": "sewage-pumping",
     "title": "Канализационные насосные станции",
+    "documentSlugs": ["pumping"],
     "description": "Делаем станции, которые перекачивают хозяйственно-бытовые, промышленные и ливневые сточные воды. Станции работают и в сильный мороз, и в жару.",
     "design": "/assets/cases/sewage-pumping-gallery-1.webp",
     "photo": "/assets/cases/sewage-pumping-gallery-1.webp",
@@ -276,6 +283,7 @@
     "slug": "osmosis",
     "hidden": true,
     "title": "Установки обратного осмоса",
+    "documentSlugs": ["desalination"],
     "description": "При проектировании используем расчёты ROSA и VONTRON. Изготавливаем рамы и обвязку из нержавеющей стали и полимерных материалов.",
     "slide": 17,
     "design": "/assets/cases/osmosis-design.webp",
@@ -324,6 +332,7 @@
     "slug": "water-pumping",
     "hidden": true,
     "title": "Насосная станция технического водоснабжения",
+    "documentSlugs": ["pumping"],
     "description": "Насосы, трубопроводы и управление размещаем в отдельном модуле. Станция подаёт техническую воду в автоматическом режиме.",
     "slide": 21,
     "design": "/assets/cases/water-pumping-design.webp",

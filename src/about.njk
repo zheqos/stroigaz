@@ -30,7 +30,7 @@ permalink: /about/
     <div><dt>2700+ <span>м²</span></dt><dd>площадь производства</dd></div>
     <div><dt>8+</dt><dd>станков точной обработки</dd></div>
     <div><dt>500+</dt><dd>единиц продукции в год</dd></div>
-    <div><dt>{{ documents | length }}</dt><dd>деклараций в разделе документов</dd></div>
+    <div><dt>{{ documents | length }}</dt><dd>деклараций на оборудование</dd></div>
   </dl>
   <div class="ids__space L" aria-hidden="true"></div>
   {% include "clients.njk" %}
@@ -38,18 +38,29 @@ permalink: /about/
   <section aria-labelledby="company-documents-title">
     <div class="ids__text-width">
       <h2 class="company-section-title" id="company-documents-title">Разрешительная документация</h2>
-      <p>Декларации на оборудование «Велья»: насосные станции, установки водоподготовки и дозирования, резервуары и другие изделия.</p>
+      <p>Декларации на оборудование «Велья»: насосные станции, установки водоподготовки и дозирования, резервуары и другие изделия. Чтобы получить полные копии документов на нужное оборудование, напишите на <a href="mailto:{{ site.email }}?subject=Запрос%20документации">{{ site.email }}</a>.</p>
       <p><a href="/assets/documents/stroygaz-declarations.pdf">Все декларации одним файлом, PDF, 117 КБ</a></p>
     </div>
-    <ids-gallery class="document-previews" zoom="true" aria-label="Декларации на оборудование">
-      {% for document in documents %}{% if loop.index <= 3 %}
-      <figure>
-        <a class="document-scan" href="{{ document.image }}" data-pswp-width="{{ document.width }}" data-pswp-height="{{ document.height }}" aria-label="Открыть декларацию: {{ document.title }}">
-          <img src="{{ document.image }}" width="{{ document.width }}" height="{{ document.height }}" alt="Декларация на {{ document.model }}" loading="lazy">
+    <div class="ids__space M" aria-hidden="true"></div>
+    <ids-gallery class="documents-table" zoom="true" data-documents-gallery aria-label="Разрешительная документация">
+      {% for document in documents %}
+      <figure class="document-row" id="document-{{ document.slug }}" data-document-slug="{{ document.slug }}">
+        <a class="document-row-link" href="{{ document.image }}" data-pswp-width="{{ document.width }}" data-pswp-height="{{ document.height }}" aria-label="Открыть декларацию: {{ document.title }}, {{ document.model }}, ТУ {{ document.tu }}">
+          <span class="document-row-thumb" aria-hidden="true">
+            <img src="{{ document.image }}" width="{{ document.width }}" height="{{ document.height }}" alt="Декларация на {{ document.model }}" loading="lazy" decoding="async">
+          </span>
+          <span class="document-row-main">
+            <span class="document-row-title">{{ document.title }}</span>
+            <span class="document-row-model">{{ document.model }}</span>
+          </span>
+          <span class="document-row-tu">ТУ&nbsp;{{ document.tu }}</span>
         </a>
-        <figcaption>{{ document.title }}, «{{ document.model }}»</figcaption>
+        <figcaption class="document-row-caption">
+          <h3>{{ document.title }}</h3>
+          <p class="document-tu">{{ document.model }}, ТУ&nbsp;{{ document.tu }}</p>
+        </figcaption>
       </figure>
-      {% endif %}{% endfor %}
+      {% endfor %}
     </ids-gallery>
   </section>
   {% include "reading-next.njk" %}

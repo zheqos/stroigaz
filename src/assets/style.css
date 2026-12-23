@@ -1103,34 +1103,31 @@ header a:focus-visible {
 .company-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  gap: var(--ids__gap-s);
   margin: 0;
-  border-right: 1px solid var(--ids__border);
-  border-bottom: 1px solid var(--ids__border);
 }
 
 .company-facts > div {
-  padding: calc(var(--ids__density) * 0.6rem);
-  padding-top: calc(var(--ids__density) * 0.4rem);
-  padding-bottom: calc(var(--ids__density) * 1.8rem);
+  min-width: 0;
+  padding: calc(var(--ids__density) * 0.5rem) calc(var(--ids__density) * 0.6rem) calc(var(--ids__density) * 1.1rem) calc(var(--ids__density) * 0.7rem);
   border-top: 1px solid var(--ids__border);
   border-left: 1px solid var(--ids__border);
 }
 
 .company-facts dt {
-  font-size: 3em;
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 1;
+  font-size: 3.5em;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
   white-space: nowrap;
 }
 
 .company-facts dt span {
-  font-size: 0.5em;
+  font-size: 0.48em;
 }
 
 .company-facts dd {
-  margin: 0.1em 0 0;
+  margin: 0.3em 0 0;
   max-width: 13em;
 }
 
@@ -1187,21 +1184,180 @@ header a:focus-visible {
   height: auto;
 }
 
-.document-card h2 {
+.document-card {
+  scroll-margin-top: var(--ids__spacer-l);
+}
+
+.document-card:target .document-scan,
+.document-card:has(:target) .document-scan {
+  border-color: var(--ids__accent);
+  box-shadow: 0 0 0 1px var(--ids__accent);
+}
+
+.document-card h2,
+.document-card h3 {
+  color: var(--ids__text);
   font-size: 1em;
+  font-weight: 400;
+  line-height: var(--ids__density);
+  margin-bottom: 0.35em;
 }
 
 .document-card p {
   font-size: 1em;
+  margin-bottom: 0;
 }
 
 .document-card .document-tu {
   color: var(--ids__text-caption);
-  font-size: 0.7em;
-  overflow-wrap: anywhere;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.64em;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
-.pswp__caption h2 {
+.document-tu-code {
+  white-space: nowrap;
+}
+
+.documents-table {
+  display: block;
+  border-top: var(--ids__border-width-s) solid var(--ids__border);
+}
+
+.document-row {
+  margin: 0;
+  border-bottom: var(--ids__border-width-s) solid var(--ids__border);
+  scroll-margin-top: var(--ids__spacer-l);
+}
+
+.document-row-link {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem var(--ids__gap-m);
+  padding: calc(var(--ids__density) * 0.45rem) 0;
+  color: var(--ids__text);
+  text-decoration: none;
+  cursor: zoom-in;
+  transition: color var(--ids__duration-base) var(--ids__easing-base);
+}
+
+.ids .document-row-link {
+  color: var(--ids__text);
+  text-decoration: none;
+}
+
+.document-row-thumb {
+  display: block;
+  width: 2rem;
+  padding: 2px;
+  border: 1px solid var(--ids__border);
+  background: var(--ids__color-white);
+  transition: border-color var(--ids__duration-base) var(--ids__easing-base),
+    box-shadow var(--ids__duration-base) var(--ids__easing-base);
+}
+
+.document-row-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.document-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.document-row-title {
+  color: var(--ids__link);
+  line-height: var(--ids__density);
+  transition: color var(--ids__duration-base) var(--ids__easing-base);
+}
+
+.document-row-model,
+.document-row-tu {
+  color: var(--ids__text-caption);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.64em;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color var(--ids__duration-base) var(--ids__easing-base);
+}
+
+.document-row-tu {
+  text-align: right;
+}
+
+.document-row-link:is(:hover, :focus-visible) .document-row-title,
+.document-row-link:is(:hover, :focus-visible) .document-row-model,
+.document-row-link:is(:hover, :focus-visible) .document-row-tu {
+  color: var(--ids__hover);
+  transition-duration: var(--ids__duration-instant);
+}
+
+.document-row-link:is(:hover, :focus-visible) .document-row-thumb {
+  border-color: var(--ids__hover);
+  box-shadow: 0 0 0 1px var(--ids__hover);
+  transition-duration: var(--ids__duration-instant);
+}
+
+.document-row:target .document-row-thumb {
+  border-color: var(--ids__accent);
+  box-shadow: 0 0 0 1px var(--ids__accent);
+}
+
+.document-row-link:focus-visible {
+  outline: 2px solid var(--ids__accent);
+  outline-offset: 2px;
+}
+
+.document-row-caption {
+  display: none;
+}
+
+.pswp__caption .document-row-caption {
+  display: block;
+}
+
+@media (width < 768px) {
+  .document-row-link {
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    align-items: start;
+    row-gap: 0.15rem;
+  }
+
+  .document-row-thumb {
+    grid-row: 1 / span 2;
+  }
+
+  .document-row-main,
+  .document-row-tu {
+    grid-column: 2;
+  }
+
+  .document-row-tu {
+    text-align: left;
+  }
+}
+
+.pswp .pswp__button--download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pswp-icon-color, #ffffff);
+  text-decoration: none;
+}
+
+.pswp__caption h2,
+.pswp__caption h3 {
   margin: 0;
   font-size: 1em;
 }
@@ -1280,7 +1436,11 @@ header a:focus-visible {
 }
 
 .pswp__caption .document-tu {
-  font-size: 0.8em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 72%);
 }
 
 .site-footer {
@@ -1409,13 +1569,16 @@ header a:focus-visible {
     zoom: 0.72;
   }
 
-  .company-facts,
+  .company-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .documents-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .company-facts dt {
-    font-size: 2.4em;
+    font-size: 2.5em;
   }
 
   .document-previews {
@@ -1533,6 +1696,36 @@ a[href^="mailto:"] {
 
 .case-study-copy p:last-child {
   margin-bottom: 0;
+}
+
+.case-study-docs {
+  margin: 0.7em 0 0;
+  padding: 0;
+}
+
+.case-study-docs > li {
+  margin: 0.25em 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ids__text-caption);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.64em;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-study-docs > li:first-child {
+  margin-top: 0;
+}
+
+.case-study-docs > li::before {
+  content: none;
+}
+
+.case-study-doc-tu {
+  white-space: nowrap;
 }
 
 .case-study-schematic {
@@ -2391,9 +2584,136 @@ ids-gallery.case-study-gallery {
   }
 }
 
-/* Metalwork photo gallery in projects and a teaser on the homepage. */
+/* Contract manufacturing grids (on /projects/contract/ and the homepage teaser). */
 .home-services {
   min-width: 0;
+}
+
+.contract-grid {
+  --contract-inset: calc(var(--ids__density) * 0.6rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin-inline: calc(-1 * (var(--contract-inset) + 1px));
+  border-right: 1px solid var(--ids__border);
+  border-bottom: 1px solid var(--ids__border);
+}
+
+.contract-card {
+  min-width: 0;
+  padding: var(--contract-inset);
+  padding-right: calc(var(--ids__density) * 1rem);
+  padding-bottom: calc(var(--ids__density) * 1.4rem);
+  border-top: 1px solid var(--ids__border);
+  border-left: 1px solid var(--ids__border);
+}
+
+.contract-card h2,
+.contract-card h3 {
+  margin-bottom: 0.35em;
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: var(--ids__density);
+}
+
+.contract-card p {
+  margin-bottom: 0;
+  font-size: 1em;
+}
+
+.contract-grid-compact {
+  margin-inline: 0;
+  gap: var(--ids__gap-s);
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.contract-grid-compact .contract-card {
+  padding: calc(var(--ids__density) * 0.5rem) calc(var(--ids__density) * 0.75rem) calc(var(--ids__density) * 0.9rem) calc(var(--ids__density) * 0.7rem);
+  border-top: 1px solid var(--ids__border);
+  border-left: 1px solid var(--ids__border);
+}
+
+.contract-grid-compact .contract-card p {
+  color: var(--ids__text);
+  font-size: 1em;
+}
+
+.contract-operations {
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ids__text);
+}
+
+.contract-operation {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 0.58fr) minmax(0, 1.42fr);
+  align-items: start;
+  gap: 0.4rem var(--ids__gap-l);
+  margin: 0;
+  padding: calc(var(--ids__density) * 0.85rem) 0 calc(var(--ids__density) * 1.1rem);
+  list-style: none;
+  border-bottom: var(--ids__border-width-s) solid var(--ids__border);
+  scroll-margin-top: var(--ids__spacer-l);
+}
+
+.contract-operation::before {
+  content: none;
+}
+
+.contract-operation:last-child {
+  border-bottom: 0;
+  padding-bottom: calc(var(--ids__density) * 0.35rem);
+}
+
+.contract-operation-index {
+  display: block;
+  margin-top: -0.09em;
+  color: var(--ids__text);
+  font-size: 3.8em;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-operation h3 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: var(--ids__density);
+}
+
+.contract-operation p {
+  margin: 0;
+  font-size: 1em;
+}
+
+@media (width < 768px) {
+  .contract-grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: calc(-1 * var(--contract-inset));
+  }
+
+  .contract-grid.contract-grid-compact {
+    margin-inline: 0;
+    gap: var(--ids__gap-s);
+  }
+
+  .contract-operation {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.35rem var(--ids__gap-m);
+  }
+
+  .contract-operation-index {
+    grid-row: 1 / span 2;
+    font-size: 2.6em;
+  }
+
+  .contract-operation h3,
+  .contract-operation p {
+    grid-column: 2;
+  }
 }
 
 ids-gallery.service-gallery {

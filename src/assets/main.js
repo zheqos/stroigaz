@@ -269,22 +269,52 @@ document.querySelectorAll('ids-gallery.case-study-gallery').forEach((gallery) =>
   layout();
 });
 
-// Show a thumbnail filmstrip at the bottom of PhotoSwipe galleries with multiple images.
+// Add a native top-bar download button to every PhotoSwipe gallery, and a thumbnail strip when there are multiple images.
 document.querySelectorAll('ids-gallery').forEach((gallery) => {
   const lightbox = gallery.lightbox;
+  if (!lightbox) return;
   const links = [...gallery.querySelectorAll('a')];
-  if (!lightbox || links.length < 2) return;
+  const hasMultiple = links.length >= 2;
 
-  const hasCaptions = Boolean(gallery.querySelector('figcaption'));
-  lightbox.options.paddingFn = (viewportSize) => ({
-    top: 24,
-    bottom: hasCaptions ? 124 : 96,
-    left: viewportSize.x < 768 ? 12 : 100,
-    right: viewportSize.x < 768 ? 12 : 100,
-  });
+  if (hasMultiple) {
+    const hasCaptions = Boolean(gallery.querySelector('figcaption'));
+    lightbox.options.paddingFn = (viewportSize) => ({
+      top: 24,
+      bottom: hasCaptions ? 124 : 96,
+      left: viewportSize.x < 768 ? 12 : 100,
+      right: viewportSize.x < 768 ? 12 : 100,
+    });
+  }
 
   lightbox.on('uiRegister', () => {
     const pswp = lightbox.pswp;
+
+    pswp.ui.registerElement({
+      name: 'download-button',
+      order: 8,
+      isButton: true,
+      tagName: 'a',
+      html: {
+        isCustomSVG: true,
+        inner: '<path d="M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z" id="pswp__icn-download"/>',
+        outlineID: 'pswp__icn-download',
+      },
+      onInit: (el, instance) => {
+        el.setAttribute('download', '');
+        el.setAttribute('rel', 'noopener');
+        el.setAttribute('title', 'Скачать');
+        el.setAttribute('aria-label', 'Скачать');
+
+        const syncHref = () => {
+          const src = instance.currSlide?.data?.src;
+          if (src) el.href = src;
+        };
+        instance.on('change', syncHref);
+        syncHref();
+      },
+    });
+
+    if (!hasMultiple) return;
     pswp.element?.classList.add('pswp--has-thumbs');
 
     pswp.ui.registerElement({
@@ -349,4 +379,51 @@ document.querySelectorAll('ids-gallery').forEach((gallery) => {
       },
     });
   });
+});
+
+// Open a specific declaration in PhotoSwipe when arriving at /about/#document-<slug>.
+document.querySelectorAll('ids-gallery[data-documents-gallery]').forEach((gallery) => {
+  const lightbox = gallery.lightbox;
+  if (!lightbox) return;
+
+  // Reserve extra bottom space for the 3-line caption and thumbnail strip.
+  lightbox.options.paddingFn = (viewportSize) => ({
+    top: 24,
+    bottom: 188,
+    left: viewportSize.x < 768 ? 12 : 100,
+    right: viewportSize.x < 768 ? 12 : 100,
+  });
+
+  // Open document scans scaled to fit the viewer, even for compact preview scans.
+  lightbox.options.initialZoomLevel = (z) => {
+    const fit = Math.min(z.panAreaSize.x / z.elementSize.x, z.panAreaSize.y / z.elementSize.y);
+    return Math.min(fit, 3.2);
+  };
+  lightbox.options.secondaryZoomLevel = (z) => Math.max(z.initial * 1.5, 1.5);
+  lightbox.options.maxZoomLevel = (z) => Math.max(z.initial * 2.5, 4);
+
+  const cards = [...gallery.querySelectorAll('[data-document-slug]')];
+  const findIndexFromHash = () => {
+    const match = location.hash.match(/^#document-([a-z0-9-]+)$/i);
+    if (!match) return -1;
+    return cards.findIndex((card) => card.dataset.documentSlug === match[1]);
+  };
+
+  let openedFromHash = false;
+  const openFromHash = () => {
+    const index = findIndexFromHash();
+    if (index === -1) return;
+    openedFromHash = true;
+    lightbox.loadAndOpen(index);
+  };
+
+  lightbox.on('close', () => {
+    if (openedFromHash && /^#document-/i.test(location.hash)) {
+      openedFromHash = false;
+      history.replaceState(null, '', `${location.pathname}${location.search}#company-documents-title`);
+    }
+  });
+
+  window.addEventListener('hashchange', openFromHash);
+  requestAnimationFrame(openFromHash);
 });

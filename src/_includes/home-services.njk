@@ -1,17 +1,15 @@
-<section class="home-services" aria-label="Частным лицам и бизнесу">
+<section class="home-services" aria-label="Контрактное производство">
   <div class="ids__text-width">
-    <p>С частными лицами, малым и средним бизнесом работаем так же, как с заводами, ТЭЦ и АЭС. Детали и изделия из металла изготавливаем на том же производстве и теми же операциями: режем лист и трубы лазером, гнём, очищаем и свариваем металл, готовим поверхность и окрашиваем. Пришлите чертёж или описание изделия с материалом и количеством.</p>
+    <p>Работаем и по контракту: выпускаем оборудование, узлы и металлоконструкции по чертежам и техническим заданиям заказчиков. Берём разовые детали и серийные партии из стали, цветных металлов и полимеров.</p>
   </div>
   <div class="ids__space S" aria-hidden="true"></div>
-  <ids-gallery class="service-gallery home-services-gallery" zoom="true" aria-label="Фотографии операций на производстве">
-    {% for technology in technologies %}
-    <figure>
-      <a href="{{ technology.image }}" data-pswp-width="{{ technology.width }}" data-pswp-height="{{ technology.height }}" aria-label="Увеличить: {{ technology.imageAlt }}">
-        <img src="{{ technology.image }}" alt="{{ technology.imageAlt }}" width="{{ technology.width }}" height="{{ technology.height }}" loading="lazy" decoding="async">
-      </a>
-      <figcaption>{{ technology.title }}</figcaption>
-    </figure>
+  <div class="contract-grid contract-grid-compact">
+    {% for item in contractManufacturing.formats %}
+    <article class="contract-card">
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.short }}</p>
+    </article>
     {% endfor %}
-  </ids-gallery>
-  <a class="home-projects-all" href="/projects/personal/">Проекты для частных лиц <span class="home-projects-arrow" aria-hidden="true">→</span></a>
+  </div>
+  <a class="home-projects-all" href="/projects/contract/">Контрактное производство <span class="home-projects-arrow" aria-hidden="true">→</span></a>
 </section>

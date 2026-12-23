@@ -19,7 +19,7 @@ eleventyComputed:
     {% endfor %}
   </nav>
   {% for audience in projectAudiences %}
-  <div class="ids__text-width project-intro{% if audience.id == 'private' %} service-intro{% endif %}" data-audience-view="{{ audience.id }}"{% if audience.id != projectAudience.id %} hidden{% endif %}>
+  <div class="ids__text-width project-intro{% if audience.id == 'contract' %} service-intro{% endif %}" data-audience-view="{{ audience.id }}"{% if audience.id != projectAudience.id %} hidden{% endif %}>
     <h1 class="page-title">{{ audience.heading }}</h1>
     <p class="page-lead">{{ audience.lead }}</p>
   </div>
@@ -36,6 +36,19 @@ eleventyComputed:
         <div class="case-study-copy">
           <h2 id="case-{{ project.slug }}">{{ project.title }}</h2>
           {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+          {% if project.documentSlugs and project.documentSlugs.length %}
+          <ul class="case-study-docs" aria-label="Разрешительная документация">
+            {% for docSlug in project.documentSlugs %}
+            {% for doc in documents %}
+            {% if doc.slug == docSlug %}
+            <li class="case-study-doc">
+              <a href="/about/#document-{{ doc.slug }}" aria-label="Декларация ЕАЭС: «{{ doc.model }}», ТУ {{ doc.tu }}">«{{ doc.model }}», <span class="case-study-doc-tu">ТУ&nbsp;{{ doc.tu }}</span></a>
+            </li>
+            {% endif %}
+            {% endfor %}
+            {% endfor %}
+          </ul>
+          {% endif %}
         </div>
         <div class="case-study-schematic diagram-variant{% if project.illustrationRatio %} diagram-shifted" style="--diagram-shift: {{ ((project.illustrationShift or 0) / 100) | round(4) }}; --diagram-ratio: {{ project.illustrationRatio }}{% endif %}" tabindex="0" role="img" aria-label="Иллюстративная схема: {{ project.title }}">
           <img class="diagram-line" src="{{ project.schematic }}" alt="" aria-hidden="true" width="760" height="500" loading="lazy" decoding="async">
@@ -56,23 +69,33 @@ eleventyComputed:
     {% endfor %}
   </div>
   {% else %}
-  <section aria-label="Фотографии операций на производстве">
-    <ids-gallery class="service-gallery" zoom="true" aria-label="Лазерный раскрой, гибка, лазерная очистка и сварка, окраска: фотографии">
-      {# Фотографии повторяются трижды в перемешанном порядке как заглушка, пока нет полного набора снимков производства. #}
-      {% set galleryOrder = ['laser-cutting', 'laser-cleaning', 'surface-coating', 'laser-welding', 'bending', 'surface-coating', 'laser-cutting', 'laser-welding', 'bending', 'laser-cleaning', 'laser-welding', 'surface-coating', 'laser-cleaning', 'bending', 'laser-cutting'] %}
-      {% for slug in galleryOrder %}
-      {% for technology in technologies %}
-      {% if technology.slug == slug %}
-      <figure>
-        <a href="{{ technology.image }}" data-pswp-width="{{ technology.width }}" data-pswp-height="{{ technology.height }}" aria-label="Увеличить: {{ technology.imageAlt }}">
-          <img src="{{ technology.image }}" alt="{{ technology.imageAlt }}" width="{{ technology.width }}" height="{{ technology.height }}" loading="lazy" decoding="async">
-        </a>
-        <figcaption>{{ technology.title }}</figcaption>
-      </figure>
-      {% endif %}
+  <section class="contract-section" aria-label="Форматы контрактного производства">
+    <div class="contract-grid">
+      {% for item in contractManufacturing.formats %}
+      <article class="contract-card">
+        <h2>{{ item.title }}</h2>
+        <p>{{ item.description }}</p>
+      </article>
       {% endfor %}
+    </div>
+  </section>
+  <div class="ids__space L" aria-hidden="true"></div>
+  <section class="contract-section" aria-labelledby="contract-operations-title">
+    <div class="ids__text-width">
+      <h2 class="company-section-title" id="contract-operations-title">{{ contractManufacturing.operationsTitle }}</h2>
+      <p>{{ contractManufacturing.operationsIntro }}</p>
+    </div>
+    <div class="ids__space S" aria-hidden="true"></div>
+    <ol class="contract-operations">
+      {% for op in contractManufacturing.operations %}
+      <li class="contract-operation" id="contract-op-{{ loop.index }}">
+        <span class="contract-operation-index" aria-hidden="true">{{ loop.index }}</span>
+        <h3>{{ op.title }}</h3>
+        <p>{{ op.description }}</p>
+      </li>
       {% endfor %}
-    </ids-gallery>
+    </ol>
+    <a class="home-projects-all home-projects-all-outline" href="/process/">Этапы работы и технологии производства <span class="home-projects-arrow" aria-hidden="true">→</span></a>
   </section>
   <div class="ids__space XL" aria-hidden="true"></div>
   {% endif %}
