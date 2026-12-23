@@ -397,7 +397,6 @@ document.querySelectorAll('ids-gallery').forEach((gallery) => {
 // Open equipment declarations right in PhotoSwipe on /projects/ without leaving the page.
 const projectDocsContainer = document.querySelector('[data-project-documents]');
 if (projectDocsContainer && typeof PhotoSwipe !== 'undefined') {
-  const allDocsUrl = projectDocsContainer.dataset.allDocsUrl || '/about/#company-documents-title';
   const docFigures = [...projectDocsContainer.querySelectorAll('figure[data-document-slug]')];
 
   document.addEventListener('click', (event) => {
@@ -442,19 +441,6 @@ if (projectDocsContainer && typeof PhotoSwipe !== 'undefined') {
     });
 
     pswp.on('uiRegister', () => {
-      pswp.ui.registerElement({
-        name: 'all-docs',
-        order: 7,
-        isButton: false,
-        tagName: 'a',
-        className: 'pswp__all-docs',
-        html: 'Все документы →',
-        onInit: (el) => {
-          el.href = allDocsUrl;
-          el.addEventListener('click', (e) => e.stopPropagation());
-        },
-      });
-
       registerPswpDownloadButton(pswp);
 
       pswp.ui.registerElement({
@@ -530,3 +516,83 @@ document.querySelectorAll('ids-gallery[data-documents-gallery]').forEach((galler
   window.addEventListener('hashchange', openFromHash);
   requestAnimationFrame(openFromHash);
 });
+
+// Corner hover control for comparing subtle background tones (white by default).
+const bgPicker = document.querySelector('[data-bg-picker]');
+if (bgPicker) {
+  const storageKey = 'stroygaz-bg-tone';
+  const buttons = [...bgPicker.querySelectorAll('[data-bg-tone]')];
+  const validTones = new Set(buttons.map((b) => b.dataset.bgTone));
+
+  const applyTone = (tone, persist) => {
+    const next = validTones.has(tone) ? tone : 'white';
+    if (next === 'white') {
+      delete document.documentElement.dataset.bgTone;
+    } else {
+      document.documentElement.dataset.bgTone = next;
+    }
+    buttons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.bgTone === next ? 'true' : 'false');
+    });
+    if (persist) {
+      try {
+        if (next === 'white') localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, next);
+      } catch (e) {}
+    }
+  };
+
+  applyTone(document.documentElement.dataset.bgTone || 'white', false);
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => applyTone(btn.dataset.bgTone, true));
+  });
+
+  const artStorageKey = 'stroygaz-art-tone';
+  const artButtons = [...bgPicker.querySelectorAll('[data-art-tone]')];
+  const applyArt = (mode, persist) => {
+    const next = mode === 'color' ? 'color' : 'mono';
+    if (next === 'mono') {
+      delete document.documentElement.dataset.artTone;
+    } else {
+      document.documentElement.dataset.artTone = 'color';
+    }
+    artButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.artTone === next ? 'true' : 'false');
+    });
+    if (persist) {
+      try {
+        if (next === 'mono') localStorage.removeItem(artStorageKey);
+        else localStorage.setItem(artStorageKey, next);
+      } catch (e) {}
+    }
+  };
+
+  applyArt(document.documentElement.dataset.artTone || 'mono', false);
+  artButtons.forEach((btn) => {
+    btn.addEventListener('click', () => applyArt(btn.dataset.artTone, true));
+  });
+
+  const contrastStorageKey = 'stroygaz-contrast';
+  const contrastBtn = bgPicker.querySelector('[data-contrast-toggle]');
+  if (contrastBtn) {
+    const applyContrast = (high, persist) => {
+      if (high) {
+        document.documentElement.dataset.contrast = 'high';
+      } else {
+        delete document.documentElement.dataset.contrast;
+      }
+      contrastBtn.setAttribute('aria-pressed', high ? 'true' : 'false');
+      if (persist) {
+        try {
+          if (high) localStorage.setItem(contrastStorageKey, 'high');
+          else localStorage.removeItem(contrastStorageKey);
+        } catch (e) {}
+      }
+    };
+
+    applyContrast(document.documentElement.dataset.contrast === 'high', false);
+    contrastBtn.addEventListener('click', () => {
+      applyContrast(document.documentElement.dataset.contrast !== 'high', true);
+    });
+  }
+}

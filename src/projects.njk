@@ -42,7 +42,7 @@ eleventyComputed:
             {% for doc in documents %}
             {% if doc.slug == docSlug %}
             <li class="case-study-doc">
-              <a href="/about/#document-{{ doc.slug }}" data-project-doc="{{ doc.slug }}" data-doc-tu="{{ doc.tu }}" aria-label="Декларация ЕАЭС: «{{ doc.model }}», ТУ {{ doc.tu }}">«{{ doc.model }}», <span class="case-study-doc-tu">ТУ&nbsp;{{ doc.tu }}</span></a>
+              <a href="/about/#document-{{ doc.slug }}" data-project-doc="{{ doc.slug }}" data-doc-tu="{{ doc.tu }}" aria-label="Декларация ЕАЭС: «{{ doc.model }}», ТУ {{ doc.tu }}"><span class="case-study-doc-tag" aria-hidden="true">EAC</span><span class="case-study-doc-label">«{{ doc.model }}», <span class="case-study-doc-tu">ТУ&nbsp;{{ doc.tu }}</span></span></a>
             </li>
             {% endif %}
             {% endfor %}
@@ -66,17 +66,6 @@ eleventyComputed:
       </ids-gallery>
     </article>
     {% endif %}
-    {% endfor %}
-  </div>
-  <div hidden data-project-documents data-all-docs-url="{{ '/about/#company-documents-title' | htmlBaseUrl }}">
-    {% for document in documents %}
-    <figure data-document-slug="{{ document.slug }}" data-doc-tu="{{ document.tu }}">
-      <a href="{{ document.image }}" data-pswp-width="{{ document.width }}" data-pswp-height="{{ document.height }}" data-alt="{{ document.title }}, {{ document.model }}"></a>
-      <figcaption class="document-row-caption">
-        <h3>{{ document.title }}</h3>
-        <p class="document-tu">{{ document.model }}{% if document.shortReg %} · {{ document.shortReg }}{% endif %} · {{ document.regNumber }} · <span class="document-tu-code">ТУ&nbsp;{{ document.tu }}</span></p>
-      </figcaption>
-    </figure>
     {% endfor %}
   </div>
   {% else %}
@@ -115,5 +104,16 @@ eleventyComputed:
   {% include "reading-next.njk" %}
   </div>
   {% endfor %}
+  <div hidden data-project-documents>
+    {% for document in documents %}
+    <figure data-document-slug="{{ document.slug }}" data-doc-tu="{{ document.tu }}">
+      <a href="{{ document.image }}" data-pswp-width="{{ document.width }}" data-pswp-height="{{ document.height }}" data-alt="{{ document.title }}, {{ document.model }}"></a>
+      <figcaption class="document-row-caption">
+        <h3>{{ document.title }}</h3>
+        <p class="document-tu">{{ document.model }}{% if document.shortReg %} · {{ document.shortReg }}{% endif %} · {{ document.regNumber }} · <span class="document-tu-code">ТУ&nbsp;{{ document.tu }}</span></p>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
   <div class="ids__space XL page-end-space" aria-hidden="true"></div>
 </div>
