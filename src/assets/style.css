@@ -1100,16 +1100,124 @@ header a:focus-visible {
   border-radius: var(--ids__radius-s);
 }
 
-/* Temporary placeholder for the director's photo on the about page. */
-.about-photo-placeholder {
-  background: var(--ids__surface);
+/* Director's studio portrait and editorial quote on the about page. */
+.about-director {
+  position: relative;
+  container-type: inline-size;
+  margin: 0;
+  overflow: hidden;
   border-radius: var(--ids__radius-s);
+  background: #ece8e3;
   aspect-ratio: 1672 / 941;
-  width: 100%;
 }
 
-html[data-bg-tone] .about-photo-placeholder {
-  background: var(--ids__color-white);
+.about-director-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+}
+
+.about-director-statement {
+  position: absolute;
+  z-index: 1;
+  right: 2.2%;
+  bottom: 4.8%;
+  width: 31%;
+  color: #232629;
+}
+
+.about-director-quote {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(0.95rem, 1.66cqw, 1.42rem);
+  line-height: 1.35;
+  color: #232629;
+  text-indent: -0.48em;
+  text-wrap: pretty;
+}
+
+.about-director-quote p {
+  margin: 0;
+}
+
+.about-director-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  margin-top: clamp(0.45rem, 0.85cqw, 0.72rem);
+  font-size: 1em;
+  line-height: var(--ids__density);
+  color: #585653;
+}
+
+.about-director-name {
+  color: #232629;
+  font-size: clamp(0.82rem, 1.15cqw, 1rem);
+  font-weight: 600;
+}
+
+.about-director-role {
+  color: #585653;
+  font-size: clamp(0.75rem, 1cqw, 0.88rem);
+}
+
+@media (width < 960px) {
+  .about-director {
+    aspect-ratio: auto;
+    background: linear-gradient(108deg, #f2efeb 0%, #ece8e3 60%, #e6e1db 100%);
+  }
+
+  .about-director-photo {
+    position: relative;
+    inset: auto;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-position: 45.5% top;
+  }
+
+  .about-director-statement {
+    position: static;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    padding: 1.4rem 1.55rem 1.65rem calc(1.55rem + 0.45em);
+    border-top: 1px solid rgb(58 54 48 / 11%);
+  }
+
+  .about-director-quote {
+    font-size: 1.12em;
+  }
+
+  .about-director-sign {
+    margin-top: 0.6rem;
+  }
+
+  .about-director-name {
+    font-size: 0.92em;
+  }
+
+  .about-director-role {
+    font-size: 0.82em;
+  }
+}
+
+@media (width < 768px) {
+  .about-director-photo {
+    aspect-ratio: 5 / 4;
+  }
+
+  .about-director-statement {
+    padding: 1.15rem 1.15rem 1.4rem calc(1.15rem + 0.45em);
+  }
+
+  .about-director-quote {
+    font-size: 1.04em;
+  }
 }
 
 .company-section-title {
@@ -4241,11 +4349,10 @@ html[data-bg-tone="paper"] .case-study-doc-tag {
   border-radius: 0;
 }
 
-html[data-bg-tone="paper"] .about-photo-placeholder {
+html[data-bg-tone="paper"] .about-director {
   border-radius: 0;
-  background-color: rgb(84 74 58 / 3%);
-  background-image: var(--paper-hatch);
-  border: 1px dashed #cdc5b5;
+  border-top: 1px solid var(--paper-line);
+  border-bottom: 1px solid var(--paper-line);
 }
 
 html[data-bg-tone="paper"] .intro-block {
@@ -4275,9 +4382,6 @@ html[data-bg-tone="paper-plain"] body {
   background-size: 200px 200px;
 }
 
-html[data-bg-tone="paper-plain"] .about-photo-placeholder {
-  background: rgb(84 74 58 / 5.5%);
-}
 
 html[data-bg-tone="dots"] body {
   background-color: var(--ids__color-white);
@@ -4299,8 +4403,8 @@ html:is([data-bg-tone="dots"], [data-bg-tone="blueprint"]) .workflow > .workflow
   background: rgb(255 255 255 / 72%);
 }
 
-html:is([data-bg-tone="dots"], [data-bg-tone="blueprint"]) .about-photo-placeholder {
-  background: var(--ids__surface);
+html[data-contrast="high"] .about-director-role {
+  color: #25282b;
 }
 
 /* High-contrast mode: crisp full-strength outlines, grid rules, and link underlines. */
@@ -4392,9 +4496,6 @@ html[data-bg-tone="dark"] .client-logos img {
   filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
 }
 
-html[data-bg-tone="dark"] .about-photo-placeholder {
-  background: var(--ids__surface);
-}
 
 html[data-bg-tone="dark"] .bg-tone-panel {
   border-color: rgb(255 255 255 / 14%);
