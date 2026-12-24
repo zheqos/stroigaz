@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
+  <g shape-rendering="crispEdges">
+    <path d="M24.5 0V120M48.5 0V120M72.5 0V120M96.5 0V120M0 24.5H120M0 48.5H120M0 72.5H120M0 96.5H120" stroke="#1f2924" stroke-opacity="0.028" stroke-width="1"/>
+    <path d="M0.5 0V120M0 0.5H120" stroke="#1f2924" stroke-opacity="0.06" stroke-width="1"/>
+    <path d="M0.5 0V6M0 0.5H6M114 0.5H120M0.5 114V120" stroke="#078844" stroke-opacity="0.16" stroke-width="1"/>
+  </g>
+</svg>

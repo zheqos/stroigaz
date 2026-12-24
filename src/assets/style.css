@@ -3564,8 +3564,8 @@ body:not([data-state="ready"]) .scheme-switch {
   position: absolute;
   right: -10px;
   bottom: -10px;
-  width: 21rem;
-  height: 4rem;
+  width: max(100%, 24rem);
+  height: 4.2rem;
 }
 
 .bg-tone-panel {
@@ -3585,9 +3585,18 @@ body:not([data-state="ready"]) .scheme-switch {
 }
 
 .bg-tone-picker:hover .bg-tone-panel,
-.bg-tone-picker:focus-within .bg-tone-panel {
+.bg-tone-picker:has(:focus-visible) .bg-tone-panel {
   opacity: 1;
   pointer-events: auto;
+}
+
+@media (width < 600px) {
+  .bg-tone-panel {
+    max-width: calc(100vw - 20px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-radius: var(--ids__radius-m);
+  }
 }
 
 .bg-tone-swatches {
@@ -3610,10 +3619,23 @@ body:not([data-state="ready"]) .scheme-switch {
 }
 
 .bg-tone-swatch[data-bg-tone="white"] { background: #ffffff; }
-.bg-tone-swatch[data-bg-tone="neutral"] { background: #e3e3e3; }
-.bg-tone-swatch[data-bg-tone="cool"] { background: #dee2e7; }
 .bg-tone-swatch[data-bg-tone="kruzhok"] { background: linear-gradient(135deg, #e5e5e5 52%, #ffffff 52%); }
+.bg-tone-swatch[data-bg-tone="kruzhok-warm"] { background: linear-gradient(135deg, #ebe7e0 52%, #ffffff 52%); }
 .bg-tone-swatch[data-bg-tone="dark"] { background: #1c1f22; }
+.bg-tone-swatch[data-bg-tone="paper-plain"] {
+  background:
+    linear-gradient(rgb(232 223 203 / 52%), rgb(232 223 203 / 52%)),
+    url("./bg/paper-noise.webp") center / 90px 90px repeat;
+}
+.bg-tone-swatch[data-bg-tone="paper"] {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23f4f0e6'/%3E%3Cpath d='M0 12.5h20M0 16.5h20' stroke='%23bfb5a4' stroke-width='0.9'/%3E%3Cpath d='M1 16.5l4-4M5 16.5l4-4M9 16.5l4-4M13 16.5l4-4M17 16.5l4-4' stroke='%23cfc7b8' stroke-width='0.8'/%3E%3Cpath d='M4.5 0v20M15.5 0v20' stroke='%239f9583' stroke-width='0.9' stroke-dasharray='2 1.5'/%3E%3Cpath d='M4.5 13.1l1.4 1.4-1.4 1.4-1.4-1.4zM15.5 13.1l1.4 1.4-1.4 1.4-1.4-1.4z' fill='%23f4f0e6' stroke='%23948a78' stroke-width='0.8'/%3E%3C/svg%3E") center / cover no-repeat;
+}
+.bg-tone-swatch[data-bg-tone="dots"] {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23ffffff'/%3E%3Cg fill='%2378818b'%3E%3Ccircle cx='5' cy='5' r='1.15'/%3E%3Ccircle cx='10' cy='5' r='1.15'/%3E%3Ccircle cx='15' cy='5' r='1.15'/%3E%3Ccircle cx='5' cy='10' r='1.15'/%3E%3Ccircle cx='10' cy='10' r='1.15'/%3E%3Ccircle cx='15' cy='10' r='1.15'/%3E%3Ccircle cx='5' cy='15' r='1.15'/%3E%3Ccircle cx='10' cy='15' r='1.15'/%3E%3Ccircle cx='15' cy='15' r='1.15'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat;
+}
+.bg-tone-swatch[data-bg-tone="blueprint"] {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23ffffff'/%3E%3Cpath d='M5 0v20M10 0v20M15 0v20M0 5h20M0 10h20M0 15h20' stroke='%23c4ccd4' stroke-width='0.8'/%3E%3Cpath d='M10 7.2v5.6M7.2 10h5.6' stroke='%236d7782' stroke-width='1'/%3E%3C/svg%3E") center / cover no-repeat;
+}
 
 .bg-tone-swatch:hover {
   transform: scale(1.1);
@@ -3628,51 +3650,6 @@ body:not([data-state="ready"]) .scheme-switch {
 .bg-tone-swatch:focus-visible {
   outline: 2px solid var(--ids__accent);
   outline-offset: 3px;
-}
-
-.bg-art-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--ids__radius-pill);
-  background: rgb(37 40 43 / 7%);
-}
-
-.bg-art-btn {
-  appearance: none;
-  padding: 3px 8px;
-  border: 0;
-  border-radius: var(--ids__radius-pill);
-  background: transparent;
-  color: rgb(37 40 43 / 72%);
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.bg-art-btn:hover {
-  color: var(--ids__text);
-}
-
-.bg-art-btn[aria-pressed="true"] {
-  background: #ffffff;
-  color: #25282b;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
-}
-
-.bg-art-btn[data-art-tone="color"][aria-pressed="true"] {
-  background: #078844;
-  color: #ffffff;
-}
-
-.bg-art-btn:focus-visible {
-  outline: 2px solid var(--ids__accent);
-  outline-offset: 2px;
 }
 
 .bg-contrast-btn {
@@ -3710,21 +3687,620 @@ body:not([data-state="ready"]) .scheme-switch {
   outline-offset: 2px;
 }
 
-/* Colored line-art illustrations mode (brand green contours). */
-html[data-art-tone="color"] .diagram-variant > .diagram-line {
-  filter: url(#art-green);
+/* Seamless scrolling subtle patterns & zed.dev-style tactile paper-engineering mode — zero layout or typography changes. */
+html[data-bg-tone="paper"] {
+  --paper-rail: calc(min(38vw, calc(var(--site-max-width) * 0.38)) + 2rem);
+  --paper-outer: calc(var(--paper-rail) + 4.25rem);
+  --paper-line: #dad3c5;
+  --paper-dash: rgb(84 74 58 / 22%);
+  --paper-hatch: repeating-linear-gradient(
+    -45deg,
+    rgb(84 74 58 / 7.5%) 0 1px,
+    transparent 1px 7px
+  );
 }
 
-html[data-art-tone="color"] .technology-tile-illustration {
-  filter: url(#art-green-iso);
+@media (width < 1100px) {
+  html[data-bg-tone="paper"] {
+    --paper-rail: calc(min(38vw, calc(var(--site-max-width) * 0.38)) + 1.25rem);
+  }
 }
 
-html[data-bg-tone="dark"][data-art-tone="color"] .diagram-variant > .diagram-line {
-  filter: url(#art-green-dark);
+html[data-bg-tone="paper"] body {
+  overflow-x: clip;
+  background-color: #f7f5f3;
+  background-image:
+    repeating-linear-gradient(to bottom, var(--paper-dash) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(to bottom, var(--paper-dash) 0 4px, transparent 4px 8px),
+    url("./bg/ruler-left.svg"),
+    url("./bg/ruler-right.svg"),
+    repeating-linear-gradient(to bottom, rgb(84 74 58 / 12%) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(to bottom, rgb(84 74 58 / 12%) 0 4px, transparent 4px 8px),
+    url("./bg/paper-noise.webp");
+  background-position:
+    calc(50% - var(--paper-rail) + 0.5px) top,
+    calc(50% + var(--paper-rail) + 0.5px) top,
+    calc(50% - var(--paper-rail) - 9px) top,
+    calc(50% + var(--paper-rail) + 10px) top,
+    calc(50% - var(--paper-outer) + 0.5px) top,
+    calc(50% + var(--paper-outer) + 0.5px) top,
+    top left;
+  background-size:
+    1px 100%,
+    1px 100%,
+    18px 40px,
+    18px 40px,
+    1px 100%,
+    1px 100%,
+    200px 200px;
+  background-repeat:
+    no-repeat,
+    no-repeat,
+    repeat-y,
+    repeat-y,
+    no-repeat,
+    no-repeat,
+    repeat;
 }
 
-html[data-bg-tone="dark"][data-art-tone="color"] .technology-tile-illustration {
-  filter: invert(0.89) hue-rotate(180deg) sepia(0.45) saturate(2.6) hue-rotate(92deg) brightness(0.95);
+@media (width < 1100px) {
+  html[data-bg-tone="paper"] body {
+    background-image:
+      repeating-linear-gradient(to bottom, var(--paper-dash) 0 4px, transparent 4px 8px),
+      repeating-linear-gradient(to bottom, var(--paper-dash) 0 4px, transparent 4px 8px),
+      url("./bg/paper-noise.webp");
+    background-position:
+      calc(50% - var(--paper-rail) + 0.5px) top,
+      calc(50% + var(--paper-rail) + 0.5px) top,
+      top left;
+    background-size:
+      1px 100%,
+      1px 100%,
+      200px 200px;
+    background-repeat:
+      no-repeat,
+      no-repeat,
+      repeat;
+  }
+}
+
+@media (width < 768px) {
+  html[data-bg-tone="paper"] body {
+    background-image: url("./bg/paper-noise.webp");
+    background-position: top left;
+    background-size: 200px 200px;
+    background-repeat: repeat;
+  }
+}
+
+/* Header: transparent cotton paper with a double-ruled hatched separator channel & ◇ nodes below it. */
+html[data-bg-tone="paper"] header {
+  position: relative;
+  padding: 0.8rem 0;
+  margin-bottom: 14px;
+  background: rgb(247 245 243 / 52%);
+  border-bottom: 1px solid var(--paper-line);
+}
+
+@media (width >= 768px) {
+  html[data-bg-tone="paper"] .header-layout {
+    width: calc(var(--paper-rail) * 2);
+    max-width: calc(var(--paper-rail) * 2);
+    padding-inline: 2rem;
+    box-sizing: border-box;
+  }
+
+  html[data-bg-tone="paper"] main > .ids__wrapper.XL {
+    width: calc(var(--paper-rail) * 2);
+    max-width: calc(var(--paper-rail) * 2);
+    padding-inline: 0;
+    box-sizing: border-box;
+  }
+}
+
+@media (768px <= width < 1100px) {
+  html[data-bg-tone="paper"] .header-layout {
+    padding-inline: 1.25rem;
+  }
+}
+
+html[data-bg-tone="paper"] header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -15px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 2;
+  border-bottom: 1px solid var(--paper-line);
+  background-image:
+    url("./bg/paper-node.svg"),
+    url("./bg/paper-node.svg"),
+    var(--paper-hatch);
+  background-position:
+    calc(50% - var(--paper-rail) + 0.5px) center,
+    calc(50% + var(--paper-rail) + 0.5px) center,
+    center center;
+  background-size: 11px 11px, 11px 11px, 100% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+
+/* Full-bleed 14px hatched architectural channels with ◇ nodes at major section transitions. */
+html[data-bg-tone="paper"] .case-studies,
+html[data-bg-tone="paper"] .home-services,
+html[data-bg-tone="paper"] .reading-next,
+html[data-bg-tone="paper"] .site-footer {
+  position: relative;
+}
+
+html[data-bg-tone="paper"] .case-studies {
+  border-top: 0;
+  padding-top: 14px;
+}
+
+html[data-bg-tone="paper"] .home-services,
+html[data-bg-tone="paper"] .reading-next {
+  padding-top: calc(var(--ids__spacer-m) + 14px);
+}
+
+html[data-bg-tone="paper"] .case-studies::before,
+html[data-bg-tone="paper"] .home-services::before,
+html[data-bg-tone="paper"] .reading-next::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 100vw;
+  height: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  border-top: 1px solid var(--paper-line);
+  border-bottom: 1px solid var(--paper-line);
+  background-image:
+    url("./bg/paper-node.svg"),
+    url("./bg/paper-node.svg"),
+    var(--paper-hatch);
+  background-position:
+    calc(50% - var(--paper-rail) + 0.5px) center,
+    calc(50% + var(--paper-rail) + 0.5px) center,
+    center center;
+  background-size: 11px 11px, 11px 11px, 100% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+
+/* Dark architectural footer in paper mode: continuing rails, column dividers, hatched brand watermark band. */
+html[data-bg-tone="paper"] .site-footer {
+  background-color: #14171a;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 11%), rgb(255 255 255 / 11%)),
+    linear-gradient(rgb(255 255 255 / 11%), rgb(255 255 255 / 11%));
+  background-position:
+    calc(50% - var(--paper-rail) + 0.5px) top,
+    calc(50% + var(--paper-rail) + 0.5px) top;
+  background-size: 1px 100%, 1px 100%;
+  background-repeat: no-repeat, no-repeat;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+html[data-bg-tone="paper"] .site-footer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 100vw;
+  height: 11px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    url("./bg/paper-node-dark.svg"),
+    url("./bg/paper-node-dark.svg");
+  background-position:
+    calc(50% - var(--paper-rail) + 0.5px) center,
+    calc(50% + var(--paper-rail) + 0.5px) center;
+  background-size: 11px 11px, 11px 11px;
+  background-repeat: no-repeat, no-repeat;
+}
+
+@media (width >= 768px) {
+  html[data-bg-tone="paper"] .footer-layout {
+    width: calc(var(--paper-rail) * 2);
+    max-width: calc(var(--paper-rail) * 2);
+    padding-inline: 0;
+  }
+
+  html[data-bg-tone="paper"] .footer-grid {
+    gap: 0;
+  }
+
+  html[data-bg-tone="paper"] .footer-grid > div {
+    padding: calc(var(--ids__density) * 1.25rem) clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  html[data-bg-tone="paper"] .footer-grid > div + div {
+    border-left: 1px solid rgb(255 255 255 / 11%);
+  }
+
+  html[data-bg-tone="paper"] .footer-bottom {
+    margin-top: 0;
+    padding: var(--ids__spacer-s) clamp(1.25rem, 2vw, 1.75rem);
+    border-top: 1px solid rgb(255 255 255 / 11%);
+  }
+}
+
+@media (width >= 1100px) {
+  html[data-bg-tone="paper"] .footer-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.32fr) minmax(0, 0.85fr);
+  }
+}
+
+@media (768px <= width < 1100px) {
+  html[data-bg-tone="paper"] .footer-grid > :last-child {
+    border-left: 0;
+    border-top: 1px solid rgb(255 255 255 / 11%);
+  }
+}
+
+html[data-bg-tone="paper"] .footer-layout::after {
+  content: "";
+  display: block;
+  position: relative;
+  height: 8.5rem;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 3.2%) 0 1px,
+      transparent 1px 7px
+    );
+}
+
+html[data-bg-tone="paper"] .site-footer::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1.65rem;
+  width: min(32rem, 64vw);
+  height: 5.2rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: url("./brand/logo-white.svg") center / contain no-repeat;
+  opacity: 0.05;
+}
+
+/* Between individual projects: crisp full-bleed 4px dashed architectural lines + ◇ rail nodes. */
+html[data-bg-tone="paper"] .case-study {
+  border-bottom: 0;
+}
+
+html[data-bg-tone="paper"] .case-study + .case-study::before,
+html[data-bg-tone="paper"] .case-study:last-child::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  height: 11px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    url("./bg/paper-node.svg"),
+    url("./bg/paper-node.svg"),
+    repeating-linear-gradient(to right, var(--paper-dash) 0 4px, transparent 4px 8px);
+  background-position:
+    calc(50% - var(--paper-rail) + 0.5px) center,
+    calc(50% + var(--paper-rail) + 0.5px) center,
+    center center;
+  background-size: 11px 11px, 11px 11px, 100% 1px;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+
+html[data-bg-tone="paper"] .case-study + .case-study::before {
+  top: -5px;
+}
+
+html[data-bg-tone="paper"] .case-study:last-child::after {
+  bottom: -6px;
+}
+
+@media (width < 768px) {
+  html[data-bg-tone="paper"] header::after,
+  html[data-bg-tone="paper"] .case-studies::before,
+  html[data-bg-tone="paper"] .home-services::before,
+  html[data-bg-tone="paper"] .reading-next::before {
+    background-image: var(--paper-hatch);
+    background-position: center center;
+    background-size: 100% 100%;
+  }
+
+  html[data-bg-tone="paper"] .site-footer {
+    background-image: none;
+    padding-top: var(--ids__gap-m);
+  }
+
+  html[data-bg-tone="paper"] .site-footer::before {
+    display: none;
+  }
+
+  html[data-bg-tone="paper"] .footer-bottom {
+    padding-bottom: var(--ids__spacer-s);
+  }
+
+  html[data-bg-tone="paper"] .footer-layout::after {
+    height: 5.2rem;
+    margin-inline: calc(-1 * var(--ids__gap-m));
+  }
+
+  html[data-bg-tone="paper"] .site-footer::after {
+    bottom: 1.15rem;
+    width: min(18rem, 66vw);
+    height: 2.8rem;
+  }
+
+  html[data-bg-tone="paper"] .case-study + .case-study::before,
+  html[data-bg-tone="paper"] .case-study:last-child::after {
+    background-image: repeating-linear-gradient(to right, var(--paper-dash) 0 4px, transparent 4px 8px);
+    background-position: center center;
+    background-size: 100% 1px;
+  }
+}
+
+/* Micro CAD grid (exact whole cells via round) with architectural corner crop ticks inside 3D equipment panes. */
+html[data-bg-tone="paper"] .case-study-schematic,
+html[data-bg-tone="paper"] .home-projects-art,
+html[data-bg-tone="paper"] .technology-tile-illustration {
+  border: 1px solid rgb(84 74 58 / 16%);
+  border-radius: 0;
+  background-color: rgb(84 74 58 / 2%);
+  background-image:
+    linear-gradient(#a89d8a, #a89d8a), linear-gradient(#a89d8a, #a89d8a),
+    linear-gradient(#a89d8a, #a89d8a), linear-gradient(#a89d8a, #a89d8a),
+    linear-gradient(#a89d8a, #a89d8a), linear-gradient(#a89d8a, #a89d8a),
+    linear-gradient(#a89d8a, #a89d8a), linear-gradient(#a89d8a, #a89d8a),
+    url("./bg/paper-microgrid.svg");
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right,
+    top left;
+  background-origin:
+    padding-box, padding-box,
+    padding-box, padding-box,
+    padding-box, padding-box,
+    padding-box, padding-box,
+    border-box;
+  background-clip: padding-box;
+  background-size:
+    9px 1px, 1px 9px,
+    9px 1px, 1px 9px,
+    9px 1px, 1px 9px,
+    9px 1px, 1px 9px,
+    16px 16px;
+  background-repeat:
+    no-repeat, no-repeat,
+    no-repeat, no-repeat,
+    no-repeat, no-repeat,
+    no-repeat, no-repeat,
+    round;
+}
+
+html[data-bg-tone="paper"] .case-study-schematic {
+  padding: 0.9rem;
+  box-sizing: border-box;
+}
+
+html[data-bg-tone="paper"] .case-study-schematic > img,
+html[data-bg-tone="paper"] .case-study-schematic.diagram-shifted > img {
+  padding-left: 0;
+  padding-right: 0;
+  object-position: center center;
+}
+
+html[data-bg-tone="paper"] .home-projects-art {
+  padding: 0.65rem;
+  box-sizing: border-box;
+}
+
+html[data-bg-tone="paper"] .technology-tile-illustration {
+  padding: 0.75rem;
+  box-sizing: border-box;
+  object-position: center center;
+}
+
+html[data-bg-tone="paper"] .technology-tile-laser-cutting .technology-tile-illustration {
+  transform: none;
+  padding: 1.15rem;
+}
+
+/* Engineering data tables & cards: NO stark white boxes or flat fills — warm paper-integrated cells. */
+html:is([data-bg-tone="paper"], [data-bg-tone="paper-plain"]) .workflow > .workflow-step {
+  background: transparent;
+}
+
+html[data-bg-tone="paper"] .workflow {
+  border-color: var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .workflow > .workflow-step {
+  border-color: var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .workflow > .workflow-step:nth-child(1),
+html[data-bg-tone="paper"] .workflow > .workflow-step:nth-child(10) {
+  background-color: rgb(84 74 58 / 2.8%);
+  background-image: url("./bg/paper-microdots.svg");
+  background-size: 10px 10px;
+}
+
+html[data-bg-tone="paper"] .contract-grid {
+  border-color: var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .contract-card {
+  background-color: rgb(84 74 58 / 2.5%);
+  background-image: url("./bg/paper-microdots.svg");
+  background-size: 10px 10px;
+  border-color: var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .contract-grid-compact {
+  gap: 0;
+  border-right: 1px solid var(--paper-line);
+  border-bottom: 1px solid var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .contract-operation {
+  border-bottom-style: dashed;
+  border-bottom-color: #cdc5b5;
+}
+
+html[data-bg-tone="paper"] .company-facts {
+  gap: 0;
+  border-right: 1px solid var(--paper-line);
+  border-bottom: 1px solid var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .company-facts > div {
+  background-color: rgb(84 74 58 / 2.5%);
+  background-image: url("./bg/paper-microdots.svg");
+  background-size: 10px 10px;
+  border-color: var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .documents-table {
+  border-top: 1px solid #bfb6a4;
+}
+
+html[data-bg-tone="paper"] .document-row {
+  border-bottom: 1px dashed #cdc5b5;
+}
+
+/* Partner cards: warm recessed paper tint & hairline, no white sticker boxes. */
+html[data-bg-tone="paper"] .project-card {
+  background: rgb(84 74 58 / 3.2%);
+  border: 1px solid var(--paper-line);
+  border-radius: 0;
+}
+
+html[data-bg-tone="paper"] .project-catalog-vertical .project-media {
+  border-bottom: 1px solid var(--paper-line);
+}
+
+html[data-bg-tone="paper"] .project-catalog-vertical .project-copy {
+  background-image: url("./bg/paper-microdots.svg");
+  background-size: 10px 10px;
+}
+
+/* Controls & placeholders integrated into the warm paper surface. */
+html[data-bg-tone="paper"] .project-audience-switch {
+  background: transparent;
+  border-color: #cdc5b5;
+  border-radius: 0;
+}
+
+html[data-bg-tone="paper"] .project-audience-switch .project-audience-segment + .project-audience-segment {
+  border-left-style: dashed;
+  border-left-color: #cdc5b5;
+}
+
+html[data-bg-tone="paper"] .project-audience-switch span.project-audience-segment[aria-current="page"] {
+  background: color-mix(in srgb, var(--ids__link) 11%, transparent);
+  color: var(--ids__text);
+}
+
+html[data-bg-tone="paper"] .project-filter {
+  border-radius: 0;
+}
+
+html[data-bg-tone="paper"] .project-filter[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ids__link) 11%, transparent);
+  border-color: color-mix(in srgb, var(--ids__link) 32%, transparent);
+}
+
+html[data-bg-tone="paper"] .home-projects-all:not(.home-projects-all-outline) {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ids__link) 8%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--ids__link) 42%, transparent);
+}
+
+html[data-bg-tone="paper"] .home-projects-all:not(.home-projects-all-outline):not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ids__hover) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ids__hover) 52%, transparent);
+}
+
+html[data-bg-tone="paper"] .home-projects-all-outline {
+  border-radius: 0;
+  border-style: dashed;
+}
+
+html[data-bg-tone="paper"] .case-study-doc-tag {
+  border-radius: 0;
+}
+
+html[data-bg-tone="paper"] .about-photo-placeholder {
+  border-radius: 0;
+  background-color: rgb(84 74 58 / 3%);
+  background-image: var(--paper-hatch);
+  border: 1px dashed #cdc5b5;
+}
+
+html[data-bg-tone="paper"] .intro-block {
+  border-radius: 0;
+}
+
+@media (width >= 900px) {
+  html[data-bg-tone="paper"] .intro-equipment {
+    right: -31%;
+  }
+}
+
+html[data-bg-tone="paper"] .intro-nav-card {
+  border-radius: 0;
+  border-style: dashed;
+}
+
+html[data-bg-tone="paper"] .intro-nav-card:is(:hover, :focus-visible) {
+  border-style: solid;
+}
+
+html[data-bg-tone="paper-plain"] body {
+  background-color: #f7f5f3;
+  background-image: url("./bg/paper-noise.webp");
+  background-position: top left;
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+html[data-bg-tone="paper-plain"] .about-photo-placeholder {
+  background: rgb(84 74 58 / 5.5%);
+}
+
+html[data-bg-tone="dots"] body {
+  background-color: var(--ids__color-white);
+  background-image: url("./bg/dots-pattern.svg");
+  background-position: center top;
+  background-repeat: repeat;
+  background-size: 28px 28px;
+}
+
+html[data-bg-tone="blueprint"] body {
+  background-color: var(--ids__color-white);
+  background-image: url("./bg/blueprint-pattern.svg");
+  background-position: center top;
+  background-repeat: repeat;
+  background-size: 120px 120px;
+}
+
+html:is([data-bg-tone="dots"], [data-bg-tone="blueprint"]) .workflow > .workflow-step {
+  background: rgb(255 255 255 / 72%);
+}
+
+html:is([data-bg-tone="dots"], [data-bg-tone="blueprint"]) .about-photo-placeholder {
+  background: var(--ids__surface);
 }
 
 /* High-contrast mode: crisp full-strength outlines, grid rules, and link underlines. */
@@ -3837,28 +4413,6 @@ html[data-bg-tone="dark"] .bg-tone-swatch:hover {
 html[data-bg-tone="dark"] .bg-tone-swatch[aria-pressed="true"] {
   border-color: transparent;
   box-shadow: 0 0 0 2px #1c1f23, 0 0 0 3.5px #eef0f2;
-}
-
-html[data-bg-tone="dark"] .bg-art-switch {
-  background: rgb(255 255 255 / 10%);
-}
-
-html[data-bg-tone="dark"] .bg-art-btn {
-  color: rgb(238 240 242 / 72%);
-}
-
-html[data-bg-tone="dark"] .bg-art-btn:hover {
-  color: #ffffff;
-}
-
-html[data-bg-tone="dark"] .bg-art-btn[aria-pressed="true"] {
-  background: rgb(255 255 255 / 18%);
-  color: #ffffff;
-}
-
-html[data-bg-tone="dark"] .bg-art-btn[data-art-tone="color"][aria-pressed="true"] {
-  background: #078844;
-  color: #ffffff;
 }
 
 html[data-bg-tone="dark"] .bg-contrast-btn {

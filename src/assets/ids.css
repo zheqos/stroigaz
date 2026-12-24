@@ -33,17 +33,26 @@ body {
   --ids__surface: #f4f3f1;
 }
 
-html[data-bg-tone="neutral"] {
-  --ids__background: #f6f6f6;
-}
-
-html[data-bg-tone="cool"] {
-  --ids__background: #f5f6f8;
-}
-
 html[data-bg-tone="kruzhok"] {
   --ids__background: #f8f8f8;
   --ids__surface: #ffffff;
+}
+
+html[data-bg-tone="kruzhok-warm"] {
+  --ids__background: #f7f5f3;
+  --ids__surface: #ffffff;
+  --ids__border: #e2ddd7;
+}
+
+html:is([data-bg-tone="paper"], [data-bg-tone="paper-plain"]) {
+  --ids__background: #f7f5f3;
+  --ids__surface: rgb(84 74 58 / 4.5%);
+  --ids__border: #dad3c5;
+  --ids__text-caption: #7c7468;
+}
+
+html:is([data-bg-tone="dots"], [data-bg-tone="blueprint"]) {
+  --ids__background: var(--ids__color-white);
 }
 
 html[data-bg-tone="dark"] {

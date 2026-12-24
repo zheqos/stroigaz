@@ -544,33 +544,12 @@ if (bgPicker) {
 
   applyTone(document.documentElement.dataset.bgTone || 'white', false);
   buttons.forEach((btn) => {
-    btn.addEventListener('click', () => applyTone(btn.dataset.bgTone, true));
-  });
-
-  const artStorageKey = 'stroygaz-art-tone';
-  const artButtons = [...bgPicker.querySelectorAll('[data-art-tone]')];
-  const applyArt = (mode, persist) => {
-    const next = mode === 'color' ? 'color' : 'mono';
-    if (next === 'mono') {
-      delete document.documentElement.dataset.artTone;
-    } else {
-      document.documentElement.dataset.artTone = 'color';
-    }
-    artButtons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.artTone === next ? 'true' : 'false');
+    btn.addEventListener('click', () => {
+      applyTone(btn.dataset.bgTone, true);
     });
-    if (persist) {
-      try {
-        if (next === 'mono') localStorage.removeItem(artStorageKey);
-        else localStorage.setItem(artStorageKey, next);
-      } catch (e) {}
-    }
-  };
-
-  applyArt(document.documentElement.dataset.artTone || 'mono', false);
-  artButtons.forEach((btn) => {
-    btn.addEventListener('click', () => applyArt(btn.dataset.artTone, true));
   });
+
+  try { localStorage.removeItem('stroygaz-art-tone'); } catch (e) {}
 
   const contrastStorageKey = 'stroygaz-contrast';
   const contrastBtn = bgPicker.querySelector('[data-contrast-toggle]');
